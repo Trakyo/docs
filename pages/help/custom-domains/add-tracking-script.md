@@ -39,9 +39,20 @@ AI site builders. See **[Custom Domains](/docs/help/custom-domains/overview)**.
 
 1. Copy the script in **Trakyo**.
 2. Sign in to Webflow.
-3. Click the three dots on your project.
-4. Go to **Settings** → **Custom code**, and paste it into **Head code**.
+3. Click the three dots on your project and select **Settings**.
+
+![Opening a project's settings in Webflow](./webflow-settings.png)
+
+4. Select **Custom code** from the left menu, and paste the script into the **Head code**
+   section.
+
+![The custom code settings in Webflow](./webflow-custom-code.png)
+
 5. Save, then publish the site.
+
+:::note
+Webflow only unlocks custom code on a site with a paid site plan.
+:::
 
 ---
 

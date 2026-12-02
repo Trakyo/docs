@@ -95,8 +95,14 @@ Add it once at site level and it covers your site and your funnels.
 4. Paste the script into the **Header Code** field, under tracking codes.
 5. Save your changes.
 
-To cover a single funnel instead, open that funnel's settings with the gear icon, paste the
-script into **Head Code**, and click **Update Funnel**.
+To cover a single funnel instead, open **Funnels**, hover the funnel you want and click the
+gear icon to edit it.
+
+![The funnel list, with the gear icon to edit a funnel](./cf-funnels.png)
+
+Paste the script into **Head Code**, then save.
+
+![The Head Code field on a funnel](./cf-head-code.png)
 
 :::warning
 Custom HTML pages do not inherit site or funnel head code. On those, the script has to go

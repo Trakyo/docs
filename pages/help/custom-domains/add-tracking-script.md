@@ -61,8 +61,16 @@ Webflow only unlocks custom code on a site with a paid site plan.
 1. Copy the script in **Trakyo**.
 2. Sign in to GoHighLevel.
 3. Click **Sites** in the left menu.
-4. Open the **Websites** tab, then the website or funnel you want to track.
-5. Open the **Settings** tab and paste the script into **Head Code**.
+
+![Sites in the GoHighLevel menu](./ghl-sites.png)
+
+4. Open the **Funnels** or **Websites** tab, then the funnel or page you want to track.
+5. Open the **Settings** tab and paste the script into **Head tracking code**.
+
+![The Settings tab of a funnel](./ghl-settings-tab.png)
+
+![The head tracking code field](./ghl-head-code.png)
+
 6. Save. GoHighLevel publishes the change for you.
 
 ---

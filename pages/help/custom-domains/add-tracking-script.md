@@ -117,6 +117,9 @@ into the page's own HTML.
 2. Sign in to Wix and open your site's dashboard.
 3. Go to **Settings** → **Custom Code**, under **Development & integrations**.
 4. Click **+ Add Custom Code** and paste the script in.
+
+![The Custom Code page in Wix](./wix-custom-code.png)
+
 5. Under **Add Code to Pages**, choose **All pages**, and set it to load on each new page
    rather than once per visit.
 6. Under **Place Code in**, choose **Head**.

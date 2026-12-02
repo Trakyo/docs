@@ -2,7 +2,6 @@
 title: Add the script to your site builder
 description: Where the Trakyo tracking script goes in Framer, Webflow, GoHighLevel, ClickFunnels, Wix, Squarespace and Google Tag Manager.
 order: 2
-draft: true
 ---
 
 The **Trakyo** tracking script goes in the `<head>` of every page on your site. Where you
@@ -21,8 +20,17 @@ AI site builders. See **[Custom Domains](/docs/help/custom-domains/overview)**.
 1. Copy the script in **Trakyo**.
 2. Sign in to Framer and open your project.
 3. Go to **Settings** → **Code**.
-4. Paste it into the start or end of `<head>`, set it to run on **every visit** and on
-   **all pages**.
+
+| Settings | Code |
+| --- | --- |
+| ![Opening Settings in Framer](./framer-settings.png) | ![The Code section in Framer's settings](./framer-code.png) |
+
+4. Name the script, choose **Start of `<head>`** or **End of `<head>`** as the placement,
+   set **Page** to **All** and **Run** to **On every page visit**. Then paste the script
+   into the **Code** box.
+
+![Adding the script in Framer](./framer-add-script.png)
+
 5. Save, then publish the site.
 
 ---

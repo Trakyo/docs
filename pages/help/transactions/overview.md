@@ -9,13 +9,15 @@ The **[Transactions](https://app.trakyo.io/transactions)** page lists every paym
 
 ---
 
-## What is on the page
+## What's Inside
+
+The Transactions page is a chronological log of every payment, where each row is one payment. Above the table you see how many transactions are in view, and how many of them are refunds.
 
 ![The Transactions page](./transactions-page.png)
 
-Above the table you see how many transactions are in view, and how many of them are refunds.
+---
 
-Each row is one payment:
+## Data Columns
 
 - **Date** — when the payment was made.
 - **Amount** — what was paid. A refund shows as a minus amount, dated the day of the refund, not the day of the sale.
@@ -24,11 +26,9 @@ Each row is one payment:
 - **Lead** — the person who paid. Click the name to open their lead panel, where you can read their full journey or change the content the payment is credited to.
 - **Content** — the content credited with the payment: a YouTube video, a tracking link, an ad, or whatever else brought the buyer in. When Trakyo could not credit anything, it says **Came direct** and the ⓘ next to it explains why.
 
-Every column sorts, and the table shows ten rows a page.
+Sorting can be applied to all columns, making it easy to analyse revenue by date, amount, lead or content. The table shows ten entries per page, and at the bottom you will see the total number of entries and the page switcher.
 
----
-
-## Why a payment says "Came direct"
+### Why a payment says "Came direct"
 
 Hover the ⓘ next to **Came direct** and Trakyo tells you what it knows about that payment, and what to change so the next one is credited.
 
@@ -51,7 +51,7 @@ When a buyer uses one email on your funnel and another at checkout, have your sa
 
 ---
 
-## Filter the list
+## Filters
 
 Click **Filters** to narrow what you are looking at.
 
@@ -70,9 +70,9 @@ Filter by **Came direct** once a week and work through the list. Every payment y
 
 ---
 
-## Add a transaction by hand
+## Add Transaction
 
-Use **Add Transaction** for payments that do not come through a connected tool: wires, crypto, invoices, cash deals.
+**Add Transaction** lets you log payments that do not come through a connected tool: wires, crypto, invoices, cash deals.
 
 ![The Add New Transaction window](./transactions-add.png)
 
@@ -94,7 +94,16 @@ Set up the **[Custom Transaction](/docs/help/integrations/custom-transaction)** 
 
 ---
 
-## Best practices
+## How this page is typically used
+
+Teams use the Transactions page to:
+
+- Confirm which videos and sources are actually making money
+- Find the payments Trakyo could not credit, and credit them
+- Cross-check payments against the calls and forms on a lead's journey
+- Log the payments that never pass through a connected tool
+
+Three habits keep the numbers accurate:
 
 - Attach every payment to the lead who is already in Trakyo, rather than adding a new one.
 - Work through your **Came direct** payments regularly, while the sale is still fresh enough for your team to remember where the buyer came from.

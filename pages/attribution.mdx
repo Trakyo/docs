@@ -42,6 +42,34 @@ The **content and source leaderboards return both revenues on every row** — no
 }
 ```
 
+## Which link earned it
+
+`GET /v1/destinations` goes one level below content: it lists every URL your tracking links point to, with its clicks and everything that followed them. Use it to compare the links under one video (apply, free training, newsletter) by what they earn, not only by clicks.
+
+Each destination carries:
+
+- the totals `visits`, `form_submissions`, `bookings`, `sales`, `refunds` and `revenue`;
+- `events`, the same numbers by event type, most first: each form tool, booking tool and payment processor on its own (`typeform_submission`, `calendly_booking`, `stripe_payment`, …), plus the types with `category: "other"`, which are in no total (a cancelled or rescheduled call, a webinar attendance, an abandoned form);
+- `top_content`, the content items behind the link, each with what it earned through it.
+
+`totals` adds every destination up, and `sort` ranks the list by any of the totals (`sort=revenue` for the link that earns the most; the default is `clicks`). New integrations add new `type` values, so read `category` when you need to group them.
+
+An event counts for a link when the content it is attributed to was reached by clicking that link:
+
+- with `attribution=first_touch`, the lead's **earliest** click on a link of that content;
+- with `attribution=last_touch`, their **latest** such click before the event.
+
+Three things follow, and they are by design:
+
+- **The links can add up to less than the content.** A lead who reached the content another way (a website visit, an ad form, an import, a manual attribution) is counted in `GET /v1/content` and in no destination row.
+- **A row can have `clicks: 0`.** The link was clicked before your date range and earned an event inside it.
+- **Revenue is net of refunds**, and a refund lands on the link its sale was credited to. `sales` does not count refunds; `refunds` does.
+
+```bash
+curl "https://api.trakyo.io/v1/destinations?period=30d&sort=revenue&attribution=last_touch&currency=EUR" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
 ## Why the numbers disagree — and what that tells you
 
 That example above is real: one video drove **$21,973 first-touch but only $6,473 last-touch**. Same video, same transactions — different question being asked.

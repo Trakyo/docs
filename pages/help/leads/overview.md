@@ -29,7 +29,7 @@ and **Sort by**. The search box matches on name, email and phone.
 - **Name** — the lead's name, when Trakyo has one.
 - **Emails** — every email address on the lead, with the funnel icons below it.
 - **Phones** — every phone number on the lead.
-- **Intent** — how warm the lead is: **Hot**, **Warm** or **Cold**. You set the thresholds and the alerts on the **[Automations](https://app.trakyo.io/automations)** page.
+- **Intent** — how warm the lead is, from their score out of 100: **Hot** (75+), **Warm** (40–74) or **Cold** (0–39). Alerts for hot leads are set up on the **[Automations](https://app.trakyo.io/automations)** page.
 - **Countries** — where the lead was seen.
 - **First touch** — the first piece of content the lead came from, and how long ago.
 - **Last touch** — the most recent piece of content, and how long ago.
@@ -62,15 +62,23 @@ You can also sort by clicking a column heading: **Date Created**, **Name**, **Em
 
 Click **Filters** to narrow the list.
 
+![The Filter leads dialog](./lead-filters.png)
+
 - **Include** — only show leads who did this: **Customers**, **Booked Calls**, **Opt-ins**.
 - **Exclude** — hide leads who did this, using the same three.
 - **Intent** — **Hot**, **Warm** or **Cold**.
 - **Date added** — All time, Last 7 days, Last 30 days, Last 90 days, Last 12 months, or a
   custom range from the calendar.
+
+![The Date added dropdown](./lead-filters-date.png)
+
 - **First touch source** — where each lead first came from, as the **First touch** column shows
-  it. The list of sources is the one built for your account, so it matches the places you
-  actually publish.
-- **Refine** — four dropdowns: **Forms**, **Sources**, **Content** and **Countries**.
+  it. Include and Exclude work the same way here. The list of sources is the one built for your
+  account, so it matches the places you actually publish.
+- **Refine** — four dropdowns: **Forms**, **Sources**, **Content** and **Countries**. Sources
+  under **Refine** matches any click on a tracked link, not only the first touch.
+
+![The Refine dropdowns at the bottom of the dialog](./lead-filters-refine.png)
 
 **Apply** puts the filter on the list, **Reset** clears everything and **Cancel** closes the
 dialog without changing anything.
@@ -102,6 +110,20 @@ Below that:
 - **What they told us** — the first-touch context, the network and the timezone.
 
 ![The Overview tab of Lead Details](./lead-overview.png)
+
+#### How the intent score is built
+
+Next to the badge is the breakdown — intent, frequency, engagement and when the lead was last active. Hover the ⓘ to see how Trakyo worked it out.
+
+![The intent score explained](./lead-intent-tooltip.png)
+
+The score is **recency 50% + frequency 30% + engagement 20%**, each part out of 100.
+
+- **Recency** decays while the lead is quiet: 100 on the day they were active, about 79 a week later, 37 after a month. The score keeps falling until they come back.
+- **Frequency** is 15 points for every day this lead did something, up to 100.
+- **Engagement** is 25 points for each distinct source they came through — a video, an ad, a referrer — plus 5 for every tracked event, up to 100.
+
+The number in the breakdown is the score at the last recalculation. The badge shows today's value.
 
 ### Journey
 
@@ -139,7 +161,7 @@ Each row shows the value, the type and when it was added.
 Emails, phones and names can be copied, edited or deleted, and **+ Add identifier** adds
 another. The Trakyo ID can only be copied — it cannot be edited or deleted.
 
-:::tip[How Trakyo decides two records are the same person]
+:::tip[Identity resolution: how Trakyo decides two records are the same person]
 Emails and phone numbers merge records. Names only act as a guard: they stop a merge that looks
 wrong, they never cause one on their own. Browser information on its own never merges two
 people.

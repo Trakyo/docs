@@ -2,5 +2,5 @@
   "title": "Automations",
   "description": "Send what happens in Trakyo to your other tools, as it happens.",
   "icon": "zap",
-  "order": 10
+  "order": 8
 }

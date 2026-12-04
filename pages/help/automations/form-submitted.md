@@ -84,5 +84,5 @@ Nothing to configure. Click **Continue**.
 ---
 
 :::info
-Learn more about **[Automations](/docs/help/automations/overview)** here.
+Learn more about **[Call booked](/docs/help/automations/call-booked)** here.
 :::

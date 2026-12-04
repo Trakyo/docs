@@ -111,5 +111,5 @@ This trigger filters on the lead, not on a payment or a form.
 ---
 
 :::info
-Learn more about **[Quiet lead came back](/docs/help/automations/quiet-lead-came-back)** here.
+Learn more about **[Leads](/docs/help/leads/overview)** here.
 :::

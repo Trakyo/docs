@@ -90,5 +90,5 @@ A refund appears there as a minus amount, dated the day of the refund, not the d
 ---
 
 :::info
-Learn more about **[Automations](/docs/help/automations/overview)** here.
+Learn more about **[Payment received](/docs/help/automations/payment-received)** here.
 :::

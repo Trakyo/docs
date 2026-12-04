@@ -104,5 +104,5 @@ The same fields as **[Lead became hot](/docs/help/automations/lead-became-hot)**
 ---
 
 :::info
-Learn more about **[Lead became hot](/docs/help/automations/lead-became-hot)** here.
+Learn more about **[Leads](/docs/help/leads/overview)** here.
 :::

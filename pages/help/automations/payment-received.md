@@ -93,5 +93,5 @@ The `attribution` block is what makes this more useful than your payment tool's 
 ---
 
 :::info
-Learn more about **[Automations](/docs/help/automations/overview)** here.
+Learn more about **[Payment refunded](/docs/help/automations/payment-refunded)** here.
 :::

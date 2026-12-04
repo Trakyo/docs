@@ -24,7 +24,7 @@ Nothing to configure. Click **Continue**.
 
 ![The fields you can filter on](./link-clicked-filter-fields.png)
 
-- **Link key** — the short link's own key, the part after the slash.
+- **Trakyo Deeplink** — the deeplink's own key, the part after the slash.
 - **Destination URL** — where the link sends people.
 - **Link domain** — which of your domains it is on.
 - **Click source (link or qr)** — whether it was clicked or scanned.
@@ -121,9 +121,8 @@ With the toggle on, Trakyo also sends the visitor's IP address and ad ids, and t
 
 ## How this trigger is typically used
 
-- Watch a launch in real time, filtered to that one **Link key**.
+- Watch a launch in real time, filtered to that one **Trakyo Deeplink**.
 - Send QR scans somewhere separate by filtering **Click source** to `qr`, so you can see whether print is working.
-- Feed clicks into your own warehouse or spreadsheet for analysis Trakyo does not do.
 - Filter on **Visitor country code** when you only sell in certain places.
 
 ---

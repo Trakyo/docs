@@ -88,5 +88,5 @@ Nothing to configure. Click **Continue**.
 ---
 
 :::info
-Learn more about **[Automations](/docs/help/automations/overview)** here.
+Learn more about **[Form submitted](/docs/help/automations/form-submitted)** here.
 :::

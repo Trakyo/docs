@@ -145,5 +145,5 @@ A path matches however the visitor arrived. A full URL carries whatever UTMs hap
 ---
 
 :::info
-Learn more about **[Automations](/docs/help/automations/overview)** here.
+Learn more about **[Add the tracking script to your site](/docs/help/custom-domains/add-tracking-script)** here.
 :::

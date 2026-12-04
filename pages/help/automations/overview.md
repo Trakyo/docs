@@ -1,5 +1,5 @@
 ---
-title: Automations
+title: Automations Overview
 description: Send what happens in Trakyo to Zapier, Make, n8n or any other tool, as it happens.
 order: 1
 ---
@@ -165,5 +165,5 @@ If you only want an automation to stop for a while, turn it off with the toggle 
 ---
 
 :::info
-Learn more about **[Add the tracking script to your site](/docs/help/custom-domains/add-tracking-script)** here.
+Learn more about **[Leads](/docs/help/leads/overview)** here.
 :::

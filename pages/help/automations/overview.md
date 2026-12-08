@@ -99,13 +99,43 @@ Every automation ends in one action: **Send a webhook**. One automation sends to
 ![Configuring the webhook](./webhook-configure.png)
 
 - **URL** — where Trakyo posts the record. A Zapier catch hook, a Make or n8n webhook, or your own endpoint.
-- **Include contact details** — on by default, and it adds the lead's email, phone and name. Turned off, only the lead's id is sent. On **Link clicked** and **Page viewed** it adds more than that, and each of those articles says what.
+- **What to send** — **Fields I pick** or **The whole event**.
+- **Include contact details** — on by default, and it adds the lead's email, phone and name. Turned off, only the lead's id is sent. The content the lead first and last came from is always included. On **Link clicked** and **Page viewed** it adds more than that, and each of those articles says what.
 
-Open the **Test** tab to see exactly what your URL will receive, and click **Test step** to send it.
+### Fields I pick
 
-![Testing the webhook](./refund-webhook-test.png)
+Build a flat record of your own. Each row is a name on the left and the value it carries on the right, **+ Add field** adds another, and the bin removes one.
 
-Every record looks like this, whichever trigger sent it:
+![Picking the fields to send](./webhook-fields-picked.png)
+
+**Your URL receives** underneath shows exactly what you have built, filled in with example values.
+
+![The record those fields produce](./webhook-fields-preview.png)
+
+```json
+{
+  "event": "lead.hot",
+  "message": "Hot lead: score 82 (was 64), 17 events over 4 active days.",
+  "lead_name": "Ada Lovelace",
+  "timestamp": "2026-12-08T17:46:33.696Z",
+  "lead_email": "ada@example.com",
+  "lead_phone": "+15555550123",
+  "links_lead": "https://app.trakyo.io/leads?id=00000000-0000-4000-8000-000000000001",
+  "score_current": 82,
+  "last_touch_title": "Example newsletter",
+  "first_touch_title": "Example video"
+}
+```
+
+:::tip[Use this for tools that want flat fields]
+A Zapier or Make step maps a flat record straight onto the fields of the next step, with no digging into `data`.
+:::
+
+### The whole event
+
+Send the full record instead. It looks like this, whichever trigger sent it:
+
+![Sending the whole event](./webhook-whole-event.png)
 
 ```json
 {
@@ -118,6 +148,14 @@ Every record looks like this, whichever trigger sent it:
 ```
 
 `type` tells you which trigger fired, and everything else is inside `data`. What `data` holds changes from trigger to trigger — each article shows the full record.
+
+Both ways of sending are on every trigger.
+
+### Test it
+
+Open the **Test** tab to see exactly what your URL will receive, and click **Test step** to send it.
+
+![Testing the webhook](./refund-webhook-test.png)
 
 ---
 

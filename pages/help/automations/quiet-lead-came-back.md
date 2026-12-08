@@ -10,15 +10,39 @@ order: 8
 
 ## Configuration
 
-A lead came back when all of these are true.
+Trakyo asks four plain questions rather than asking for numbers.
 
-![The Quiet lead came back settings](./quiet-lead-configure.png)
+### How long should someone be gone before coming back counts?
 
-- **Quiet for at least … days, then active again** — how long the silence has to be. The default is 7 days. This one is always applied, and it shows in the trigger's own name on the canvas.
-- **Intent score is now at least** — how warm they are now they are back. Default 50.
-- **Before going quiet, active on at least … different days** — so a one-click visitor from months ago does not count as a comeback. Default 2.
-- **Before going quiet, at least … clicks and visits** — the same idea, by volume. Default 3.
-- **Alert about the same lead again only after … days** — stops repeat alerts for the same person. Default 7.
+![The first question](./quiet-lead-q1.png)
+
+**A week** (most people pick this), **Two weeks**, **A month**, **Three months**, or **Something else** — any number of days from 1 to 365. Your answer shows in the trigger's name on the canvas: **Quiet lead came back: quiet 7+ days**.
+
+### How active were they before they went quiet?
+
+![The second question](./quiet-lead-q2.png)
+
+- **Anyone** — even one click counts. Most people pick this.
+- **They clicked around a bit** — at least 3 clicks or visits.
+- **They came by more than once** — on at least 2 different days.
+- **They were a regular** — on at least 4 different days.
+
+### How interested should they look now that they're back?
+
+![The third question](./quiet-lead-q3.png)
+
+- **Any return counts** — one click or visit is enough. Most people pick this.
+- **Really interested** — came back on about 3 different days recently and looked at more than one piece of content.
+- **Super interested** — active right now, on 5 or more different days, across several pieces of content.
+
+### If the same person comes back again, when can we tell you again?
+
+![The fourth question](./quiet-lead-q4.png)
+
+- **As soon as it happens** — at most once a day.
+- **After a week** — most people pick this.
+- **After a month**.
+- **Something else** — any number of days from 1 to 30.
 
 Clicks and visits are counted on your links and pages, and Meta lead forms too.
 
@@ -34,6 +58,12 @@ The same fields as **[Lead became hot](/docs/help/automations/lead-became-hot)**
 - **Lead's countries** — includes any of, or includes none of.
 - **Intent score**, **Total events**, **Active days**, **Days quiet** — numbers.
 
+![A filter on this trigger](./quiet-lead-filter-example.png)
+
+:::note[Country groups]
+**Lead's countries** also offers ready-made groups, such as all low and middle income countries, so you do not have to pick them one by one.
+:::
+
 ---
 
 ## What Trakyo sends
@@ -42,7 +72,7 @@ The same fields as **[Lead became hot](/docs/help/automations/lead-became-hot)**
 {
   "id": "msg_example",
   "type": "lead.returned",
-  "timestamp": "2026-12-04T17:00:31.274Z",
+  "timestamp": "2026-12-08T17:50:30.605Z",
   "api_version": "2026-11-13",
   "data": {
     "lead": {

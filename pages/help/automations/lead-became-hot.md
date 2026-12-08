@@ -10,21 +10,36 @@ order: 7
 
 ## Configuration
 
-This is the one trigger you set up yourself. A lead is hot when **all** the rules you tick are true.
+This is the one trigger you set up yourself, and Trakyo asks two plain questions rather than asking for numbers.
 
-![The Lead became hot settings](./lead-hot-configure.png)
+### How interested should someone be before we tell you?
 
-- **Intent score is at least** — the lead's score out of 100. The default is 75, which is the **Hot** band on the Leads page.
-- **Active on at least … different days** — how many separate days they did something. Default 3.
-- **At least … clicks and visits** — how much they did in total. Default 5.
-- **Engaged with at least … different pieces of content** — so one video watched five times does not count the same as five. Default 2.
-- **Count only activity of the last … days** — ignore anything older. Default 14.
-- **Alert about the same lead again only after … days** — stops the same person reaching you twice in a week. Default 7.
+![The first question](./lead-hot-q1.png)
+
+- **A little interested** — active in the last week or two. One click or visit today is about 60. The most alerts.
+- **Really interested** — came back on about 3 different days recently and looked at more than one piece of content. Most people pick this.
+- **Super interested** — active right now, on 5 or more different days, across several pieces of content. The fewest alerts.
+- **I'll decide myself** — three more questions, about days, content and clicks.
+
+Your answer shows in the trigger's name on the canvas, so you can see it at a glance: **Lead became hot: score 75+ (hot)**.
+
+### If the same person gets hot again, when can we tell you again?
+
+![The second question](./lead-hot-q2.png)
+
+- **As soon as it happens** — at most once an hour.
+- **After a week** — most people pick this.
+- **After a month**.
+- **Something else** — any number of days from 1 to 30.
+
+Trakyo then shows both answers back to you. The pencil on a row changes that answer, **Start over** runs the questions again, and **Set exact numbers** swaps the plain-English answers for the thresholds themselves.
+
+![The two answers](./lead-hot-summary.png)
 
 Clicks and visits are counted on your links and pages, and Meta lead forms too. The intent score rises with how recently, how often and how much a lead engages. The alert is sent when a lead starts meeting these rules.
 
 :::tip[Start loose, then tighten]
-Leave the defaults on for a week and see how many alerts you get. If it is too many, raise the intent score or the number of pieces of content before you touch anything else.
+Leave **Really interested** on for a week and see how many alerts you get. If it is too many, move up to **Super interested** before you touch anything else.
 :::
 
 ---
@@ -49,7 +64,7 @@ This trigger filters on the lead, not on a payment or a form.
 {
   "id": "msg_example",
   "type": "lead.hot",
-  "timestamp": "2026-12-04T16:56:03.516Z",
+  "timestamp": "2026-12-08T17:46:33.696Z",
   "api_version": "2026-11-13",
   "data": {
     "lead": {

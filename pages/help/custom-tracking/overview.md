@@ -52,14 +52,26 @@ Pick the destination they go to now: search your destinations, or paste the URL.
 
 ## Sources
 
-The **Sources** list is the rest of the page, with the number of sources in the heading. Each card gives the source's name and how much is in it, as *items · links*.
+The **Sources** list is the rest of the page, with the number of sources in the heading. **Search by name, deeplink or URL** finds a source, a content item or a single link, and clicking a source opens it to show its content items and their links.
 
-- **Search by name, deeplink or URL** finds a source, a content item or a single link.
-- **Sort by** reorders the list.
-- **Cards** and **Table** switch the layout.
-- **Add Source** creates one.
+### Cards or Table
 
-Click a source to open it and see its content items and their links.
+**Cards** gives each source a tile with its name and how much is in it, as *items · links*. It is the quicker one to scan when you have a few sources.
+
+**Table** puts the same sources in rows, with **Items**, **Links** and **Created** in columns of their own, so you can see at a glance which channels you have actually built out and when. Each row ends with actions to edit or delete that source.
+
+### Sort by
+
+**Sort by** reorders the list in either layout:
+
+- **Name (A → Z)** and **Name (Z → A)**
+- **Items (high → low)** and **Items (low → high)**
+- **Links (high → low)** and **Links (low → high)**
+- **Created (newest)** and **Created (oldest)**
+
+:::tip[Find what you have neglected]
+Sort by **Links (low → high)** to bring up the sources with barely any links in them. Those are usually the placements you meant to track and never finished.
+:::
 
 ### Add a source
 
@@ -159,12 +171,36 @@ The page the link lands on is missing the tracking script. Learn more about **[a
 
 ---
 
+## Add your spend
+
+What you pay for a channel — an editor, a sponsorship, a retainer — goes in against it, and the dashboard puts it next to the bookings, new customers and revenue that channel brought.
+
+![Adding spend on a source](./spend-source.png)
+
+**Applies to** decides what the amount covers:
+
+- **The whole source** — one amount for everything that source does.
+- **One content item** — a video, a post or a link with its own cost. Pick the content item from the dropdown underneath.
+
+![Spend on one content item](./spend-content-item.png)
+
+Then fill in the **Amount** and its **Currency**, and a **Note** if you want to remember what the money was for. **Save spend**.
+
+**Dates** are optional. Left as they are, the amount counts in full whatever dates the dashboard is showing. **Add dates** spreads it evenly over the range you give instead.
+
+:::note[Meta ad spend is already there]
+Meta ad spend syncs on its own. You do not enter it here.
+:::
+
+---
+
 ## How this page is typically used
 
 - Make a link for every placement you publish, so nothing arrives without a source.
 - See which channel brings the cash, not only the clicks.
 - Give each setter their own content item, so you can tell who books.
 - Find a link again, months later, by searching for its destination URL.
+- Put what a channel costs next to what it brought back.
 
 :::warning[Never reuse one deeplink in two places]
 The clicks are credited to whatever the link was made for. Pasting an old description or an old bio link into a new placement quietly credits the new traffic to the old one. Make a new deeplink instead.

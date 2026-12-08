@@ -5,7 +5,7 @@ draft: true
 order: 1
 ---
 
-**[Custom Tracking](https://app.trakyo.io/custom-tracking)** is where you make tracking links for everything that is not a YouTube video description: your channel bio, your Instagram bio, the links your setters send in DMs, email CTAs, QR codes, posts on any platform, and buttons on your own pages.
+**[Custom Tracking](https://app.trakyo.io/custom-tracking)** is where you make tracking links for everything that is not a YouTube video description: your YouTube channel bio and pinned comments, videos under three minutes, your Instagram bio, the links your setters send in DMs, email CTAs, QR codes, posts on any platform, and buttons on your own pages.
 
 A link you make here is called a **deeplink**. When someone clicks it, Trakyo records the click, and when that person later opts in, books or pays, the clicks they made before become part of their journey.
 

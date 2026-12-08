@@ -49,7 +49,7 @@ Click **Add**. If the source already has content items, pick one instead of maki
 
 Last, the link itself.
 
-- **Domain** — your tracking subdomain is selected for you. Learn more about **[Custom Domains](/docs/help/custom-domains/overview)** here.
+- **Domain** — the tracking subdomain your links already run on, selected for you.
 - **Custom slug** — the part after the slash. It has to be unique across your account, so add a short suffix when you reuse a word: `free-masterclass-yt`, `free-masterclass-ig`.
 - **Social preview** — the title, description and picture people see when the link is expanded in DMs, WhatsApp, Slack or Discord. Click the picture to upload one.
 
@@ -69,7 +69,9 @@ A bio, a DM or a pinned comment shows the link itself. `go.yourdomain.com/free-m
 4. Open **[Leads](https://app.trakyo.io/leads)** and find that lead.
 5. The journey should show the click, with the source and content item you just created, and then the opt-in or booking.
 
-If the click shows but nothing after it, the tracking script is missing from the page you landed on. Learn more about **[adding the tracking script](/docs/help/custom-domains/add-tracking-script)** here.
+:::note[If the click shows but the opt-in does not]
+The page the link lands on is missing the tracking script. Learn more about **[adding the tracking script](/docs/help/custom-domains/add-tracking-script)** here.
+:::
 
 :::warning[One link per person, for setters]
 When several leads are booked from the same browser through one shared link, their bookings can land on the wrong lead or arrive with no source at all. Give each setter their own content item and their own link.
@@ -78,5 +80,5 @@ When several leads are booked from the same browser through one shared link, the
 ---
 
 :::info
-Learn more about **[Add the tracking script to your site](/docs/help/custom-domains/add-tracking-script)** here.
+Learn more about **[Leads](/docs/help/leads/overview)** here.
 :::

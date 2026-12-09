@@ -59,6 +59,20 @@ Bot, or in Cursor, add it as a remote MCP server.
 Grok Bot and Cursor share one connection. Connecting one replaces the other.
 :::
 
+### Trakyo Revenue Analyst, in Grok Bot
+
+Instead of adding the server by hand, you can add the ready-made bot. It is read-only, and
+it answers on what your content earns, why revenue moved, which leads to contact and what
+to post next.
+
+![The Trakyo Revenue Analyst bot](./grok-bot.png)
+
+1. Open **[Trakyo Revenue Analyst](https://x.ai/bot/YpQFjehZzR_S7uvDIAGpm)** and click
+   **Add to Grok Bot**. You need the Grok Bot app, and the page links to it if you do not
+   have it yet.
+2. Connect Trakyo when it asks.
+3. Ask it something, such as "What's making me money?" or "Who should I call today?"
+
 ---
 
 ## What your assistant can see

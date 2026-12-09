@@ -10,7 +10,12 @@ order: 1
 A tracking link in a description is called a **deeplink**. Each video needs its own. One link reused across the channel tells you that YouTube converted, not which video did.
 
 :::note[Everything that is not a video description is tracked elsewhere]
-Your channel bio, pinned comments, videos under three minutes and links you send in DMs belong in Custom Tracking. Learn more about **[Custom tracking](/docs/help/custom-tracking/overview)** here.
+Your channel bio, pinned comments, videos under three minutes, live streams and links you send in DMs belong in Custom Tracking. Learn more about **[Custom tracking](/docs/help/custom-tracking/overview)** here.
+:::
+
+:::warning[Before you start]
+- **The channel owner connects the channel.** YouTube only grants this at owner level, so the owner has to do it from their own login. Nobody shares a password.
+- **Your tracking domain is connected.** Your links are served from your own subdomain, such as `go.yourdomain.com`. If different destinations sit on different domains, connect each one so a link reads like the page it opens.
 :::
 
 ---
@@ -27,7 +32,7 @@ Below the totals:
 
 - **Search videos by title** — finds a video by any part of its title.
 - A banner for **Manage tracking**, which works across all your videos at once. Learn more about **[Manage tracking](/docs/help/youtube-tracking/manage-tracking)** here.
-- A line saying **only videos longer than 3 minutes are shown**. YouTube does not let us update the descriptions of shorter videos, so Shorts and clips are tracked as a custom content item instead.
+- A line saying **only videos longer than 3 minutes are shown**. Anything shorter is tracked as a custom content item instead — see below.
 - The count, such as **Showing 1 - 50 of 55 videos**, with page numbers underneath.
 
 **Watch tutorial**, top right, plays a walkthrough of the page.
@@ -74,7 +79,20 @@ Almost always, somebody copied an older video's description into a new upload. T
 
 ## Sort by
 
-**Sort by**, above the list, reorders the videos. It opens on **Upload date (newest)**, so the newest upload is first.
+**Sort by**, above the list, reorders the videos. It opens on **Upload date (newest)**.
+
+- **Upload date (newest)** and **Upload date (oldest)**
+- **Title (A → Z)** and **Title (Z → A)**
+- **Views (high → low)** and **Views (low → high)**
+- **Links (high → low)** and **Links (low → high)**
+- **Revenue (high → low)**
+- **Bookings (high → low)**
+- **Opt-ins (high → low)**
+- **Link clicks (high → low)**
+
+:::tip[The two that pay]
+**Revenue (high → low)** puts your earners at the top, so you can see what to make more of. **Links (low → high)** brings up the videos with the fewest tracking links, which is usually the work you started and never finished.
+:::
 
 ---
 
@@ -125,6 +143,37 @@ Each video has two buttons of its own — in the **Deeplinks** column in Table v
 ## Refresh videos
 
 **Refresh Videos**, top right, pulls the latest list from YouTube straight away: new uploads, changed titles, changed privacy. Trakyo syncs on its own as well, so use this when you have just published something and want it on the page now rather than waiting.
+
+---
+
+## What this page does not cover
+
+YouTube Tracking works on video descriptions. Four things sit outside it, and each has a way round.
+
+### Videos under three minutes
+
+They do not appear on this page. Make a tracking link for them in Custom Tracking and paste it into the description on YouTube yourself.
+
+### Shorts
+
+A Short cannot carry a tracking link at all. YouTube does not allow outbound links in Shorts — the only link a Short can hold is one to another YouTube video. There is no workaround; use the Short to send people to a long video that does carry your link.
+
+### Pinned comments
+
+You add these on YouTube yourself, and there are two ways to do it:
+
+- **Copy the tracking link out of the video's description** and paste it into the comment. The lead is credited to that video, but you will not be able to tell whether they clicked in the description or in the comments.
+- **Make a separate link in Custom Tracking** for the comment. More work, and it tells you the click came from the comments. Worth it only if that distinction actually changes what you do.
+
+### Live streams
+
+A live stream is not an uploaded video yet, so you cannot make a link for it from this page until the stream has finished and the recording is up.
+
+Track it in Custom Tracking instead, under your custom YouTube source, with a separate content item for the **description** and another for the **link you drop in the chat** while streaming.
+
+- **Streaming often** — make one content item for live-stream descriptions and one for live-stream chat, and reuse those two links every time.
+- **Streaming occasionally** — make a new content item per stream, named so you can find it later, such as `Live stream — 12 Mar — description`, plus one for that stream's chat link.
+- **Different guest each time** — make a content item per stream even if you stream often, so you can see which guest brought in the most.
 
 ---
 

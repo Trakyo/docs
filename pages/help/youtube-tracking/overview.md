@@ -173,5 +173,5 @@ Track it in Custom Tracking instead, under your custom YouTube source, with a se
 ---
 
 :::info
-Learn more about **[Inside a video](/docs/help/youtube-tracking/inside-a-video)** here.
+Learn more about **[Inside a YouTube video](/docs/help/youtube-tracking/inside-a-video)** here.
 :::

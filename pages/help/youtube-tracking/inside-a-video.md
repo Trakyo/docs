@@ -1,5 +1,5 @@
 ---
-title: Inside a video
+title: Inside a YouTube video
 description: Edit a description, track the links already in it, or build a deeplink by hand.
 draft: true
 order: 2
@@ -76,12 +76,6 @@ Replacing the links fixes the video from now on. Clicks and sales already record
 
 :::warning[Every slug is unique]
 A slug can only be used once in your account. To reuse the same phrase in several places, add a suffix for where the link lives: `apply-yt`, `apply-ig`.
-:::
-
-**Social Preview (Open Graph)** sets the image, title and description that appear when the link is pasted somewhere that expands it — a DM, a chat, a post. Worth doing for links your setters send by hand.
-
-:::note[The preview image]
-1200 x 630px is the recommended size. Max 5MB, as PNG, JPEG, WebP or GIF.
 :::
 
 **Create deeplink** finishes it. The new link appears in the **Deeplinks** list, and you still need it in the description — paste it in, or use **Track all** on the plain URL instead.

@@ -7,7 +7,7 @@ order: 20
 
 The Trakyo API lets you build alerts that are exactly as strict, or as loose, as your sales process needs. The pattern is always the same: a small job runs every few minutes, checks Trakyo against your other tools, and posts into Slack when someone does something worth a phone call.
 
-<iframe width="560" height="315" src="https://www.loom.com/embed/db7b5eb56da74669b6ced14a6e57a662" title="How to use the Trakyo API to build custom lead alerts" allowfullscreen></iframe>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/BBNq1DdQgjI" title="How to use the Trakyo API to build custom lead alerts" allowfullscreen></iframe>
 
 :::note[You may not need any of this]
 **[Automations](/docs/help/automations/overview)** sends the same events to Slack, Zapier, Make or n8n with no code at all. Build on the API when you want conditions Automations does not offer — such as checking Trakyo against your webinar tool and your CRM before deciding whether to alert.

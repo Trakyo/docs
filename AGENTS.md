@@ -32,7 +32,9 @@ This is the public docs site at trakyo.io/docs, built with Zudoku. Read README.m
   in between** — repaint a logo file's own off-white backdrop to match.
 - Separate the sections of an article with `---` on its own line between them, including
   before the first one.
-- Videos: paste the YouTube or Loom embed `<iframe>`; never commit video files.
+- Videos: paste the YouTube or Loom embed `<iframe>`; never commit video files. Like
+  pictures, every embed is centred and scaled to the column by the site itself
+  (`theme.customCss` in `zudoku.config.tsx`), so never add alignment markup.
 - Callouts, closed by `:::` on its own line. A title goes in brackets: `:::note[Before you
   start]`. Each colour has one job:
   - `:::tip` (green) — pro tips and best practices.

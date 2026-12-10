@@ -153,6 +153,10 @@ const config: ZudokuConfig = {
     customCss: `
       .prose img { display: block; margin-inline: auto; }
 
+      /* Embedded videos (the only iframes in the docs) are centred and kept
+         inside the column: a 560px embed would otherwise overflow on a phone. */
+      .prose iframe { display: block; margin-inline: auto; max-width: 100%; aspect-ratio: 16 / 9; height: auto; }
+
       /* A titled callout's body sits 1px proud of its box, which is enough for
          the browser to draw a scrollbar inside it. Let the callout grow instead. */
       [role="note"] .overflow-x-auto { overflow-y: hidden; }

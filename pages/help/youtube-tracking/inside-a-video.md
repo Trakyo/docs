@@ -111,5 +111,5 @@ Platforms check new links automatically when they first see them. The first few 
 ---
 
 :::info
-Learn more about **[Manage tracking](/docs/help/youtube-tracking/manage-tracking)** here.
+Learn more about **[Manage YouTube video tracking](/docs/help/youtube-tracking/manage-tracking)** here.
 :::

@@ -31,7 +31,7 @@ Under that are four totals for that range: **Cash Collected**, **Bookings**, **O
 Below the totals:
 
 - **Search videos by title** — finds a video by any part of its title.
-- A banner for **Manage tracking**, which works across all your videos at once. Learn more about **[Manage tracking](/docs/help/youtube-tracking/manage-tracking)** here.
+- A banner for **Manage tracking**, which works across all your videos at once. Learn more about **[Manage YouTube video tracking](/docs/help/youtube-tracking/manage-tracking)** here.
 - A line saying **only videos longer than 3 minutes are shown**. Anything shorter is tracked as a custom content item instead — see below.
 - The count, such as **Showing 1 - 50 of 55 videos**, with page numbers underneath.
 

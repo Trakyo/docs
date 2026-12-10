@@ -1,6 +1,6 @@
 ---
-title: Manage tracking
-description: Track, rewrite or redirect the links across your whole channel at once, and keep new uploads tracked automatically.
+title: Manage YouTube video tracking
+description: Track, rewrite or redirect the links across all your videos at once, and keep new uploads tracked automatically.
 draft: true
 order: 3
 ---
@@ -22,10 +22,6 @@ Four options, each working across all your videos:
 
 You see a preview before anything changes on YouTube.
 
-:::warning[Try it on one channel first]
-Every option here edits real descriptions on YouTube. If you have more than one channel, run it on the smallest one, check a couple of videos, then run the rest.
-:::
-
 ---
 
 ## Track the links in my videos
@@ -34,7 +30,7 @@ Every option here edits real descriptions on YouTube. If you have more than one 
 
 This finds a URL in your descriptions and swaps it for a tracking link. If a video has no tracking link for that destination yet, one is created on the fly.
 
-At the top, **Updating videos in** shows which channels are in scope and how many videos that is.
+At the top, **Updating videos in** reads **All channels**, with the number of videos that covers. A bulk update always runs across every channel you have connected; there is no per-channel run.
 
 **Flow Type** is the choice that matters:
 
@@ -58,8 +54,8 @@ Puts a tracking link on videos that do not already have one, rather than replaci
 
 The button at the bottom names the number it is about to change, so read it before you click.
 
-:::note[Large channels take a while]
-A few hundred videos can take 20–30 minutes to work through, because each description is an individual call to YouTube. You can leave the page.
+:::note[How long it takes depends on how many videos you have]
+A few hundred videos can take 20–30 minutes to work through, because each description is an individual call to YouTube. Let the run finish before you make any other edits to your YouTube videos.
 :::
 
 ---

@@ -7,11 +7,11 @@ order: 1
 
 **[YouTube Tracking](https://app.trakyo.io/youtube)** lists every video on the channels you have connected and shows what each one brought in: clicks, opt-ins, bookings and cash. It is also where you create and fix the tracking links that sit in your video descriptions.
 
-A tracking link in a description is called a **deeplink**. Each video needs its own. One link reused across the channel tells you that YouTube converted, not which video did.
-
 :::note[Everything that is not a video description is tracked elsewhere]
 Your channel bio, pinned comments, videos under three minutes, live streams and links you send in DMs belong in Custom Tracking. Learn more about **[Custom tracking](/docs/help/custom-tracking/overview)** here.
 :::
+
+A tracking link in a description, also called a **deeplink**, needs to be unique to that video so you can see conversions per video. One link reused across the channel tells you that YouTube converted, not which video did.
 
 :::warning[Before you start]
 - **The channel owner connects the channel.** YouTube only grants this at owner level, so the owner has to do it from their own login. Nobody shares a password.
@@ -37,9 +37,7 @@ Below the totals:
 
 **Watch tutorial**, top right, plays a walkthrough of the page.
 
----
-
-## Filter videos
+### Filter videos
 
 ![The Filter videos dialog](./filter-videos.png)
 
@@ -57,17 +55,15 @@ Below the totals:
 Filter to **Public** plus **Missing links**. That is the list of videos your audience can watch right now that cannot credit a single sale.
 :::
 
----
-
-## What the tags on a video mean
+### What the tags on a video mean
 
 ![Videos with different tracking states](./video-tags.png)
 
 Every video carries a tag in its top-left corner, and the card is tinted to match.
 
-- **N links**, green — the video has that many tracking links, and they are in the description. Nothing to do.
+- **N links**, green — the video has that many tracking links, and they are in the description. Nothing to do, as long as that number matches the number of links in the video's description on YouTube.
 - **Wrong video's links**, amber — the description contains links that belong to a different video, so this video's sales are being credited to that one. The card says how many, and opening the video lets you replace them.
-- **Missing links**, gray — no tracking link for this video yet, with **Add links now!** next to it. Until you add one, nothing this video earns can be traced back to it.
+- **Missing links**, red — no tracking link for this video yet, with **Add links now!** next to it. Until you add one, nothing this video earns can be traced back to it.
 
 A **Private** or **Unlisted** tag in the top-right corner is the video's privacy on YouTube, not a tracking state.
 
@@ -75,9 +71,7 @@ A **Private** or **Unlisted** tag in the top-right corner is the video's privacy
 Almost always, somebody copied an older video's description into a new upload. The tracking link came with it, so the new video's clicks, bookings and cash land on the old video. Keep a description template that holds your plain, untracked destination URLs, and start every upload from that.
 :::
 
----
-
-## Sort by
+### Sort by
 
 **Sort by**, above the list, reorders the videos. It opens on **Upload date (newest)**.
 
@@ -94,9 +88,7 @@ Almost always, somebody copied an older video's description into a new upload. T
 **Revenue (high → low)** puts your earners at the top, so you can see what to make more of. **Links (low → high)** brings up the videos with the fewest tracking links, which is usually the work you started and never finished.
 :::
 
----
-
-## Cards or Table
+### Cards or Table
 
 The **Cards** and **Table** buttons switch how the same videos are laid out.
 
@@ -106,9 +98,7 @@ The **Cards** and **Table** buttons switch how the same videos are laid out.
 
 **Table** puts one video per row with columns for **Channel**, **Views**, **Conversions**, **Published**, **Duration**, **Privacy** and **Deeplinks**. It is the faster view when you are scanning a lot of videos for one thing — every tracking state sits in a single column instead of being spread across thumbnails.
 
----
-
-## Spend
+### Spend
 
 ![The Spend on YouTube dialog](./spend-on-youtube.png)
 
@@ -127,9 +117,7 @@ Enter the **Amount** and **Currency**, and add an optional **Note** so you remem
 Meta ad spend syncs on its own. You do not enter it here.
 :::
 
----
-
-## Spend and performance for one video
+### Spend and performance for one video
 
 ![The two buttons on a video row](./row-actions.png)
 
@@ -138,9 +126,7 @@ Each video has two buttons of its own — in the **Deeplinks** column in Table v
 - The **bar chart** opens that video's performance on the dashboard, filtered to it.
 - The **coins** open the same Spend dialog as above, already set to that one video. Use it for a video that cost something on its own: a paid edit, a sponsored shoot, a thumbnail designer.
 
----
-
-## Refresh videos
+### Refresh videos
 
 **Refresh Videos**, top right, pulls the latest list from YouTube straight away: new uploads, changed titles, changed privacy. Trakyo syncs on its own as well, so use this when you have just published something and want it on the page now rather than waiting.
 
@@ -180,7 +166,7 @@ Track it in Custom Tracking instead, under your custom YouTube source, with a se
 ## How this page is typically used
 
 - Filter to **Missing links** and work the list down to nothing.
-- Clear every **Wrong video's links** tag, because each one is crediting cash to the wrong video.
+- Give every video a tracking link of its own, so you can see attribution per video.
 - Sort or scan for the videos that earn, and make more of those.
 - Put what a video cost next to what it brought back.
 

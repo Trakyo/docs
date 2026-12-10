@@ -1,8 +1,8 @@
 ---
 title: How To Use Trakyo API To Print $1M
 description: Build your own lead alerts on top of the Trakyo API, so your sales team calls people while they are still on the page.
-order: 2
 draft: true
+order: 20
 ---
 
 The Trakyo API lets you build alerts that are exactly as strict, or as loose, as your sales process needs. The pattern is always the same: a small job runs every few minutes, checks Trakyo against your other tools, and posts into Slack when someone does something worth a phone call.

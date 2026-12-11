@@ -167,6 +167,14 @@ const config: ZudokuConfig = {
       /* A titled callout's body sits 1px proud of its box, which is enough for
          the browser to draw a scrollbar inside it. Let the callout grow instead. */
       [role="note"] .overflow-x-auto { overflow-y: hidden; }
+
+      /* From 1024 to 1279px wide Zudoku adds its "On this page" button, which
+         shows the heading being read, to the tab row right after the support
+         links. The row spaces its items apart, so the links slid sideways
+         whenever that heading changed length. Keep the links at the right end
+         and the button just left of them, its heading cut short if long. */
+      .support-links { order: 1; }
+      .support-links + [aria-label="Toggle table of contents"] { margin-inline: auto 1.5rem; max-width: 12rem; }
     `,
 
     // The dashboard's shadcn palette with the docs-blue accent. Two deliberate
@@ -220,7 +228,7 @@ const config: ZudokuConfig = {
   slots: helpCenterLive
     ? {
         "top-navigation-side": (
-          <div className="flex items-center gap-6 text-sm">
+          <div className="support-links flex items-center gap-6 text-sm">
             <a href="mailto:support@trakyo.io" className="flex items-center gap-1.5 text-muted-foreground hover:text-accent-foreground">
               <Mail size={14} /> Email support
             </a>

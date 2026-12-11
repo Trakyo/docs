@@ -222,7 +222,7 @@ const config: ZudokuConfig = {
         "top-navigation-side": (
           <div className="flex items-center gap-6 text-sm">
             <a href="mailto:support@trakyo.io" className="flex items-center gap-1.5 text-muted-foreground hover:text-accent-foreground">
-              <Mail size={14} /> Contact support
+              <Mail size={14} /> Email support
             </a>
             <a
               href="https://wa.me/16477627328"

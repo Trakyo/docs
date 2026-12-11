@@ -1,5 +1,12 @@
 import type { ZudokuConfig } from "zudoku";
-import { ExternalLink, LifeBuoy } from "zudoku/icons";
+import { ExternalLink, Mail } from "zudoku/icons";
+
+// Lucide has no WhatsApp glyph, so the brand mark is inlined here.
+const WhatsApp = ({ size = 14 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 1.67c2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 0 1 2.41 5.82c0 4.54-3.7 8.24-8.24 8.24a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.17 8.17 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24Zm-2.6 4.1c-.18 0-.47.07-.72.33-.25.26-.95.93-.95 2.26 0 1.33.97 2.62 1.1 2.8.14.18 1.9 2.9 4.6 3.96.64.25 1.14.4 1.53.5.64.21 1.23.18 1.69.11.52-.08 1.59-.65 1.81-1.28.22-.63.22-1.17.16-1.28-.07-.11-.25-.18-.52-.31-.26-.14-1.56-.77-1.8-.86-.25-.09-.43-.13-.6.13-.19.26-.7.86-.85 1.04-.16.18-.32.2-.58.07-.27-.13-1.12-.41-2.13-1.31-.79-.7-1.32-1.57-1.47-1.83-.16-.27-.02-.41.11-.54.12-.12.27-.32.4-.47.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.47-.07-.14-.6-1.44-.82-1.97-.21-.52-.43-.45-.59-.46h-.5Z" />
+  </svg>
+);
 // Written by scripts/gen-help-nav.mjs before every dev and build (gitignored).
 import helpNav from "./help-nav.generated.json";
 
@@ -215,7 +222,16 @@ const config: ZudokuConfig = {
         "top-navigation-side": (
           <div className="flex items-center gap-6 text-sm">
             <a href="mailto:support@trakyo.io" className="flex items-center gap-1.5 text-muted-foreground hover:text-accent-foreground">
-              <LifeBuoy size={14} /> Contact support
+              <Mail size={14} /> Contact support
+            </a>
+            <a
+              href="https://wa.me/16477627328"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="+1 647 762 7328"
+              className="flex items-center gap-1.5 text-muted-foreground hover:text-accent-foreground"
+            >
+              <WhatsApp /> Message support
             </a>
             <a href="https://app.trakyo.io" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-muted-foreground hover:text-accent-foreground">
               Open Trakyo <ExternalLink size={14} />

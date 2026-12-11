@@ -172,9 +172,9 @@ const config: ZudokuConfig = {
          shows the heading being read, to the tab row right after the support
          links. The row spaces its items apart, so the links slid sideways
          whenever that heading changed length. Keep the links at the right end
-         and the button just left of them, its heading cut short if long. */
+         and the button just left of them, short enough to fit at 1024px. */
       .support-links { order: 1; }
-      .support-links + [aria-label="Toggle table of contents"] { margin-inline: auto 1.5rem; max-width: 12rem; }
+      .support-links + [aria-label="Toggle table of contents"] { margin-inline: auto 1.5rem; max-width: 9rem; }
     `,
 
     // The dashboard's shadcn palette with the docs-blue accent. Two deliberate

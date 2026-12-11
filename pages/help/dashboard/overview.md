@@ -9,6 +9,24 @@ The dashboard is the first page you land on. It shows what your content earned o
 
 ---
 
+## What's inside
+
+![The widgets](./dashboard-widgets.png)
+
+- **Business snapshot** — the panel at the top. One headline number with the three pieces of content behind it, and tabs to switch the headline between **Cash**, **Bookings**, **Opt-ins** and **Clicks**. The **Top performer** card on the right ranks your top three.
+- **Metric tiles** — Cash Collected, New customers, Bookings, Clicks and the rest, each with the change against the previous period of the same length.
+- **Opt-ins by form** — which of your forms your opt-ins came from.
+- **Performance over time** — your numbers day by day, with a tab per metric.
+- **Content performance** — the table lower down the page.
+
+Which widgets appear, and where, is up to you.
+
+:::note[Not seeing a number you expect?]
+If your opt-ins or your bookings have no integration behind them yet, the dashboard says so where the figure would be and gives you a link to connect one. You can also connect them from **[Integrations](https://app.trakyo.io/integrations)** in the app.
+:::
+
+---
+
 ## The toolbar
 
 ![The dashboard](./dashboard-overview.png)
@@ -26,6 +44,8 @@ Under the toolbar is a row listing the sources currently counted, so you can see
 ---
 
 ## Filters
+
+Trakyo gives you three filters, and they stack: pick the sources you want counted, choose which piece of content gets the credit for a sale, and decide whether automated traffic is shown. Everything on the page follows all three at once.
 
 ### Sources
 
@@ -79,24 +99,6 @@ Learn more about **[API & MCP](/docs/help/settings/api-and-mcp)** here.
 
 ---
 
-## What is on the page
-
-![The widgets](./dashboard-widgets.png)
-
-- **Business snapshot** — the panel at the top. One headline number with the three pieces of content behind it, and tabs to switch the headline between **Cash**, **Bookings**, **Opt-ins** and **Clicks**. The **Top performer** card on the right ranks your top three.
-- **Metric tiles** — Cash Collected, New customers, Bookings, Clicks and the rest, each with the change against the previous period of the same length.
-- **Opt-ins by form** — which of your forms your opt-ins came from.
-- **Performance over time** — your numbers day by day, with a tab per metric.
-- **Content performance** — the table lower down the page.
-
-Which widgets appear, and where, is up to you.
-
-:::note[Not seeing a number you expect?]
-If your opt-ins or your bookings have no integration behind them yet, the dashboard says so where the figure would be and gives you a link to connect one. You can also connect them from **[Integrations](https://app.trakyo.io/integrations)** in the app.
-:::
-
----
-
 ## Content performance
 
 ![The content performance table](./content-performance.png)
@@ -113,5 +115,5 @@ Every video, link and ad you track, ranked by what it earned.
 ---
 
 :::info
-Learn more about **[What each number on the dashboard means](/docs/help/dashboard/stats-explained)** here.
+Learn more about **[Dashboard Widgets Explained](/docs/help/dashboard/stats-explained)** here.
 :::

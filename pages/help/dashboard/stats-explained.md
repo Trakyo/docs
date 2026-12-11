@@ -1,5 +1,5 @@
 ---
-title: What each number on the dashboard means
+title: Dashboard Widgets Explained
 description: Every metric, chart and table on the dashboard, and what opens when you click one.
 draft: true
 order: 2

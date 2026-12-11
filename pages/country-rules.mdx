@@ -1,0 +1,52 @@
+---
+title: Country rules
+description: Block visitors from some countries, or send them to another page.
+---
+
+A country rule decides what happens when someone from a given country opens one of your short links. Set rules for **every link** at once, or for **one link**.
+
+| Endpoint | Applies to |
+|---|---|
+| `GET` / `PUT /v1/country-rules` | Every link in the account, old and new |
+| `GET` / `PUT /v1/links/{domain_id}/{key}/country-rules` | One link. Its own rules win over the ones for every link |
+
+Reading needs `links:read`; setting needs `links:write`. These are the same rules as **Settings → Countries** in the app.
+
+## Set rules
+
+```bash
+curl -X PUT "https://api.trakyo.io/v1/country-rules" \
+  -H "Authorization: Bearer tky_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "rules": [
+      { "countries": ["DE", "AT"], "action": "redirect", "url": "https://example.com/de" },
+      { "country_groups": ["low_income", "lower_middle_income"], "action": "not_found" }
+    ]
+  }'
+```
+
+A `PUT` **replaces the whole list**. To add a rule, read the list first and send it back with the new one. Send `[]` to remove every rule.
+
+## What a rule holds
+
+| Field | Meaning |
+|---|---|
+| `countries` | Two-letter ISO 3166-1 codes, like `US`. The United Kingdom is `GB`. |
+| `country_groups` | World Bank income groups, added to `countries`: `low_income`, `lower_middle_income`, `upper_middle_income`. A read returns them as their countries. |
+| `except` | `true` turns the rule around: everywhere **except** these countries. |
+| `action` | `redirect` sends visitors to `url`. `not_found` shows a 404 page. `message` shows your `message` (up to 300 characters). |
+
+A country can be named in one rule only, and one rule at most can have `except: true`. A rule that names a country beats the `except` rule, so the order of the list never matters.
+
+To let in only a few countries:
+
+```json
+{ "rules": [{ "countries": ["US", "GB", "CA"], "except": true, "action": "message", "message": "Sorry, we don't ship to your country yet." }] }
+```
+
+## Good to know
+
+- A change reaches visitors within about a minute.
+- A blocked visitor is not counted as a click.
+- A visitor whose country can't be told gets the link's own page, and so do known crawlers and link previews. A VPN gets past a rule. Don't rely on one for legal or security restrictions.

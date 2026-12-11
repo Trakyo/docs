@@ -2,7 +2,6 @@
 title: AEvent
 description: Connect AEvent so webinar registrations reach Trakyo as leads, attributed to the content that produced them.
 order: 23
-draft: true
 ---
 
 The **Trakyo** integration with AEvent tracks the people who register for your webinars and

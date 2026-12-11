@@ -2,7 +2,6 @@
 title: Custom Conversion
 description: Track a sale straight from your confirmation page, with no webhook.
 order: 20
-draft: true
 ---
 
 The **Trakyo** Custom Conversion integration records a sale from your confirmation or

@@ -2,7 +2,6 @@
 title: Typeform
 description: Connect Typeform so every submission reaches Trakyo as a lead, attributed to the content that produced it.
 order: 5
-draft: true
 ---
 
 The **Trakyo** integration with Typeform adds every form submission to **Trakyo** as a lead,

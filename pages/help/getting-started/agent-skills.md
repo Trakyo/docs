@@ -1,7 +1,6 @@
 ---
 title: Trakyo skills for coding agents
 description: Teach Claude Code, Cursor or any coding agent to install Trakyo tracking and keep it working.
-draft: true
 order: 19
 ---
 

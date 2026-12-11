@@ -2,7 +2,6 @@
 title: API & MCP
 description: Connect Claude, ChatGPT or Codex to your Trakyo data, or build on it with the API.
 order: 3
-draft: true
 ---
 
 Everything you see in **Trakyo** is open to your AI assistant and to your own code. Ask

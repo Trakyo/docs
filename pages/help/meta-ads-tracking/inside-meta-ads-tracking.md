@@ -1,7 +1,6 @@
 ---
 title: Inside Meta Ads Tracking
 description: Read your ad performance, send conversions back to Meta, and check your tracking is set up.
-draft: true
 order: 2
 ---
 

@@ -2,7 +2,6 @@
 title: iClosed
 description: Connect iClosed so Trakyo tracks the calls your closers book and attributes them to your content.
 order: 10
-draft: true
 ---
 
 The **Trakyo** integration with iClosed tracks the calls booked through iClosed and

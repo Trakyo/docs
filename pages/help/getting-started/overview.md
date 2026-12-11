@@ -1,7 +1,6 @@
 ---
 title: Getting started with Trakyo
 description: What Trakyo tracks, how to set it up, and where to look once the data starts arriving.
-draft: true
 order: 1
 ---
 

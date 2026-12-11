@@ -2,7 +2,6 @@
 title: WebinarJam & EverWebinar
 description: Put a tracked registration form on your own site, so every webinar sign-up becomes an attributed lead.
 order: 22
-draft: true
 ---
 
 The **Trakyo** integration with WebinarJam gives you a registration form to embed on your

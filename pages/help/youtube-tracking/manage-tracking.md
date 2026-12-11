@@ -1,7 +1,6 @@
 ---
 title: Manage YouTube video tracking
 description: Track, rewrite or redirect the links across all your videos at once, and keep new uploads tracked automatically.
-draft: true
 order: 3
 ---
 

@@ -2,7 +2,6 @@
 title: Leads
 description: Everyone who has interacted with your content, and what each person did before they bought.
 order: 1
-draft: true
 ---
 
 The **[Leads](https://app.trakyo.io/leads)** page is your database of everyone who has interacted with your content. Trakyo pulls people in from every tracked source and ties their activity together under one profile, so you can see who they are, how they arrived and what they did before they converted.

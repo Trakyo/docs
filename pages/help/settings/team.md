@@ -2,7 +2,6 @@
 title: Team
 description: Invite people to your Trakyo account and set what each of them can do.
 order: 2
-draft: true
 ---
 
 The Team page is where you invite people to your **Trakyo** account, see who already has

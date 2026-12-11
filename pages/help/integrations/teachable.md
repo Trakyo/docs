@@ -2,7 +2,6 @@
 title: Teachable
 description: Connect your Teachable school so Trakyo tracks its transactions and attributes them to your content.
 order: 18
-draft: true
 ---
 
 The **Trakyo** integration with Teachable tracks the transactions taken in your Teachable

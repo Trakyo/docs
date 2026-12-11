@@ -2,7 +2,6 @@
 title: HubSpot Meetings
 description: Track the calls booked through your HubSpot scheduler and attribute them to your content.
 order: 12
-draft: true
 ---
 
 The **Trakyo** integration with HubSpot Meetings tracks the calls booked through your

@@ -1,7 +1,6 @@
 ---
 title: Best practices for tracking Meta Ads
 description: The setup choices that keep your Meta attribution accurate, and the mistakes that quietly break it.
-draft: true
 order: 3
 ---
 

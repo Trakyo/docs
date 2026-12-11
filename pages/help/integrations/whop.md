@@ -2,7 +2,6 @@
 title: Whop
 description: Connect your Whop account so Trakyo tracks your Whop payments and attributes them to your content.
 order: 16
-draft: true
 ---
 
 The **Trakyo** integration with Whop tracks the payments taken through your Whop account and

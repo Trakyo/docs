@@ -1,7 +1,6 @@
 ---
 title: Inside a YouTube video
 description: Edit a description, track the links already in it, or build a deeplink by hand.
-draft: true
 order: 2
 ---
 

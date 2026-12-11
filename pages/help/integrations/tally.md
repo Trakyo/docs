@@ -2,7 +2,6 @@
 title: Tally
 description: Connect Tally so every form submission reaches Trakyo as a lead, attributed to the content that produced it.
 order: 6
-draft: true
 ---
 
 The **Trakyo** integration with Tally adds every form submission to **Trakyo** as a lead,

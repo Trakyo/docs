@@ -2,7 +2,6 @@
 title: Transactions
 description: Every payment Trakyo recorded, and the content each one is credited to.
 order: 1
-draft: true
 ---
 
 The **[Transactions](https://app.trakyo.io/transactions)** page lists every payment Trakyo has recorded for your account: when it was made, how much it was, who paid, and which piece of content it is credited to. Payments arrive from your connected payment tools, from the **Custom Transaction** webhook or the API, or you can add one by hand.

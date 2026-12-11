@@ -2,7 +2,6 @@
 title: Close CRM
 description: Log tracked clicks and visits as notes on your Close CRM leads.
 order: 21
-draft: true
 ---
 
 The **Trakyo** integration with Close CRM adds a note to a lead whenever **Trakyo** sees

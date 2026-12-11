@@ -2,7 +2,6 @@
 title: Stripe
 description: Connect your Stripe account so Trakyo tracks payments and attributes them to your content.
 order: 15
-draft: true
 ---
 
 The **Trakyo** integration with Stripe tracks the payments taken through your Stripe

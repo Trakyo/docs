@@ -2,7 +2,6 @@
 title: Commas
 description: Connect your Commas account so Trakyo tracks your Commas payments and attributes them to your content.
 order: 17
-draft: true
 ---
 
 The **Trakyo** integration with Commas tracks the payments taken through your Commas account

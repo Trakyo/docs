@@ -1,7 +1,6 @@
 ---
 title: Print $1M with Trakyo AI
 description: Build your own lead alerts on top of the Trakyo API, so your sales team calls people while they are still on the page.
-draft: true
 order: 20
 ---
 

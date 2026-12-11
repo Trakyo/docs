@@ -1,7 +1,6 @@
 ---
 title: Customizing your dashboard
 description: Add, remove and rearrange the widgets on your dashboard, and save it as a view.
-draft: true
 order: 3
 ---
 

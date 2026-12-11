@@ -2,7 +2,6 @@
 title: Calendly
 description: Connect Calendly so Trakyo tracks the meetings booked on your calendar and attributes them to your content.
 order: 11
-draft: true
 ---
 
 The **Trakyo** integration with Calendly tracks the meetings booked through your Calendly

@@ -1,7 +1,6 @@
 ---
 title: Custom tracking explained
 description: Make a tracking link for everything that is not a YouTube video description.
-draft: true
 order: 1
 ---
 

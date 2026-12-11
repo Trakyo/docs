@@ -1,7 +1,6 @@
 ---
 title: Integrating Meta with Trakyo
 description: Attribute sales to your Facebook and Instagram ads, with spend and ROAS.
-draft: true
 order: 1
 ---
 

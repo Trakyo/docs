@@ -2,7 +2,6 @@
 title: Agency
 description: See every client account in one dashboard, and switch between them.
 order: 4
-draft: true
 ---
 
 If you run **Trakyo** for other people, the agency view puts every client account in one

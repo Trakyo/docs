@@ -2,7 +2,6 @@
 title: SamCart
 description: Let Trakyo read the real total of a SamCart order, so order bumps and upsells are counted.
 order: 14
-draft: true
 ---
 
 The **Trakyo** integration with SamCart reads the real total of each order, so revenue is

@@ -1,7 +1,6 @@
 ---
 title: YouTube Tracking explained
 description: Read the YouTube Tracking page, filter and sort your videos, and record what each one costs.
-draft: true
 order: 1
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: Dashboard Overview
 description: The one page that shows what your content earned, and every control on it.
-draft: true
 order: 1
 ---
 

@@ -2,7 +2,6 @@
 title: Settings
 description: Name your account, set your timezone and currency, invite new users, and choose how Trakyo talks about your numbers.
 order: 1
-draft: true
 ---
 
 Settings holds everything about the account itself, across four tabs:

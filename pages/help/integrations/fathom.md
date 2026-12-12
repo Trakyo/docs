@@ -38,6 +38,8 @@ Each closer can add their own key, so their calls come in too.
 
 **Trakyo** then reads your calls from the last 30 days. New calls come in by themselves.
 
+![The Fathom card in Trakyo](./fathom-card.png)
+
 ---
 
 ## What you see
@@ -45,6 +47,8 @@ Each closer can add their own key, so their calls come in too.
 On a lead's **Journey** tab, each recorded call sits at the time it happened, with its
 length, who recorded it, the call's marks and Fathom's summary. When the AI marked the call
 qualified or not, one line says why.
+
+![A recorded call in a lead's journey](./fathom-journey.png)
 
 The Fathom card shows what it did in the last 30 days: calls with leads, no-shows marked and
 calls marked qualified.

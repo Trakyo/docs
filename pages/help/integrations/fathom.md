@@ -1,7 +1,7 @@
 ---
 title: Fathom
 description: Watch your sales calls in each lead's journey, and get calls marked as no-show or qualified for you.
-order: 22
+order: 24
 ---
 
 Connect your Fathom recorder and every call you record with a lead shows up in that lead's

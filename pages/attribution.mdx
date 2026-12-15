@@ -85,7 +85,7 @@ That example above is real: one video drove **$21,973 first-touch but only $6,47
 - `paid_to_organic`: revenue credited to organic content from buyers who clicked a Meta ad before paying.
 - `organic_to_paid`: revenue credited to a Meta ad from buyers who touched organic content before any Meta ad.
 
-A touch is a click, a visit, a lead import or a setter-link touch that carries content, looked at back to the buyer's first. Revenue is net of refunds. `assisted` covers the whole account for the range, whatever `level` or filters you pass, and is `null` when there was no spend.
+A touch is a click, a visit, a lead import or a setter-link touch that carries content, or a Meta Instant Form, looked at back to the buyer's first. "Before any Meta ad" means any of your Meta ads, tracked or not. Revenue is net of refunds. `assisted` covers the whole account for the range, whatever `level` or filters you pass, and is `null` when there was no spend.
 
 With `attribution=first_touch`, `organic_to_paid` is usually small: a sale credited to an ad's first touch rarely has organic content before it. Use `last_touch` to see the ad sales your content warmed up.
 

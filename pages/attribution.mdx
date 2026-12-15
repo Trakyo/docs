@@ -78,6 +78,17 @@ That example above is real: one video drove **$21,973 first-touch but only $6,47
 - **Low first-touch, high last-touch** → a *closer*. Retargeting ads and "final CTA" content look like this. It converts demand that other content created.
 - **Total revenue is the same in both modes** — attribution never changes *how much* you earned, only *how it's distributed* across content.
 
+## Ads and organic content helping each other
+
+`GET /v1/meta-ads` carries `assisted`: for the range and `attribution`, how much of your revenue came from buyers who met both your Meta ads and your organic content (anything that is not a Meta ad: videos, posts, links, custom sources), each divided by `assisted.spend`.
+
+- `paid_to_organic`: revenue credited to organic content from buyers who clicked a Meta ad before paying.
+- `organic_to_paid`: revenue credited to a Meta ad from buyers who touched organic content before any Meta ad.
+
+A touch is a click, a visit, a lead import or a setter-link touch that carries content, looked at back to the buyer's first. Revenue is net of refunds. `assisted` covers the whole account for the range, whatever `level` or filters you pass, and is `null` when there was no spend.
+
+With `attribution=first_touch`, `organic_to_paid` is usually small: a sale credited to an ad's first touch rarely has organic content before it. Use `last_touch` to see the ad sales your content warmed up.
+
 ## Manual overrides
 
 `POST /v1/transactions` attributes automatically from the lead's journey. To pin a transaction to specific content, `PATCH /v1/transactions/{id}` with a single `content_item_id` (`ci_…`) — it is written to **both** first- and last-touch, and the transaction is marked `attribution_is_manual: true`. (The `first_touch_content_item_id` / `last_touch_content_item_id` fields on transaction responses are read-only; attribution can be changed but not cleared via the API.)

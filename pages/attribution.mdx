@@ -70,6 +70,35 @@ curl "https://api.trakyo.io/v1/destinations?period=30d&sort=revenue&attribution=
   -H "Authorization: Bearer tky_live_..."
 ```
 
+## Who made the clicks
+
+Each click carries signals about who made it, the same ones the dashboard shows. Three endpoints return them:
+
+- `GET /v1/destinations`: `signals`, a count of clicks per signal, on each destination and in `totals`.
+- `GET /v1/links/{domain_id}/{key}/clicks`: `signals` for the same clicks as `clicks`. With `period=all` it is `null` when the count cannot be read in time; `clicks` is still there.
+- `GET /v1/leads/{id}/events`: `signals` on each click and visit, each `true`, `false`, or `null` when that click was never checked for it. Other events have `signals: null`.
+
+| Signal | True when |
+|---|---|
+| `bot` | The click came from a server or cloud host (a link checker or automated tool), not from iCloud Private Relay. Also true when the browser claims to be one it is not, such as a desktop Chrome posing as an iPhone. |
+| `in_app` | The link was opened inside another app's browser (Instagram, TikTok, …). |
+| `vpn` | The IP is a commercial VPN. |
+| `residential_proxy` | The IP is a residential proxy service. |
+| `tor` | The IP is a Tor exit node. |
+| `icloud_relay` | The IP is iCloud Private Relay. These are real people, so they never count as `bot`. |
+| `private_window` | The link's page found a private (incognito) window. A bot is never counted here. |
+
+Signals overlap: one click can be `in_app` and `vpn`. They are counted on clicks only, and only on clicks recorded since each one was added, so an old click reads `null` (on an event) or is not counted.
+
+```bash
+curl "https://api.trakyo.io/v1/destinations?period=30d" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+"signals": { "bot": 41, "in_app": 312, "vpn": 9, "residential_proxy": 0, "tor": 0, "icloud_relay": 27, "private_window": 18 }
+```
+
 ## Why the numbers disagree — and what that tells you
 
 That example above is real: one video drove **$21,973 first-touch but only $6,473 last-touch**. Same video, same transactions — different question being asked.

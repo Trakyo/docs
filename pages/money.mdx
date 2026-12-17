@@ -13,9 +13,9 @@ Every monetary amount in the API — request or response — is a **decimal numb
 
 - **Never a JSON number.** `1234.50` as a JSON number risks IEEE-754 float mangling in many parsers; `"1234.50"` round-trips exactly. Sending a number where an amount is expected fails validation.
 - **Plain decimal syntax:** optional sign, digits, optional fractional part (`"1234.50"`, `"99"`, `"0.5"`). No exponents (`"1e3"`), no thousands separators, no currency symbols.
-- **No forced decimal places.** `"99"` and `"99.00"` are both valid; responses preserve natural precision rather than padding.
+- **Rounded to the currency's smallest unit.** When you create a transaction or a conversion, the amount is rounded to the currency's minor units (ISO 4217: 2 for `USD` and `EUR`, 0 for `JPY`). `"99"` and `"99.00"` are both valid, and both come back as `"99.00"`; `"10.999"` USD is stored as `"11.00"`.
 - **Currency is uppercase ISO-4217** (`USD`, `EUR`, `GBP`, …).
-- **Amounts on creates must be positive.** `"0"`, `"0.00"`, and negative values are rejected.
+- **Amounts on creates must be positive.** `"0"`, `"0.00"`, negative values, and amounts below one unit of the currency (`"0.004"` USD, `"0.4"` JPY) are rejected.
 
 ## Parsing amounts safely
 
@@ -34,5 +34,5 @@ amount = Decimal(txn["amount"])   # exact
 ## Where currencies appear
 
 - **Analytics endpoints** (`/v1/metrics`, `/v1/funnel`, `/v1/content`, `/v1/sources`) accept a `currency` query parameter (default `USD`) and echo it in the response — revenue figures are converted into that currency.
-- **Transactions** store the original payment: `amount` + `currency` as paid, plus a USD-converted `amount_usd` computed at ingestion (FX applied server-side).
+- **Transactions** store the original payment: `amount` (rounded to the currency's minor units) + `currency` as paid, plus a USD-converted `amount_usd` computed at ingestion (FX applied server-side).
 - A ready-money example: creating a EUR transaction with `{"amount": "1234.50", "currency": "EUR"}` yields `amount_usd` like `"1407.45"` — converted, rounded to the currency's minor units.

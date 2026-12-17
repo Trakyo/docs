@@ -1,0 +1,77 @@
+---
+title: YouTube tools
+description: Change the links in your YouTube descriptions in bulk, and the rules that track new videos.
+---
+
+The tools under **YouTube Tracking → Manage tracking** in the app are in the API too:
+
+| Tool | Endpoints | Scope |
+|---|---|---|
+| Put my own links back | `GET` / `POST /v1/youtube/original-links` | `content:read` to preview, `content:write` to change |
+| Find & Replace | `POST /v1/youtube/find-replace/preview`, `POST /v1/youtube/find-replace` | `content:read` to preview, `content:write` to change |
+| Bulk Update | `POST /v1/youtube/bulk-update/preview`, `POST /v1/youtube/bulk-update` | `content:read` to preview, `content:write` to change |
+| Track new videos automatically | `GET` / `POST /v1/youtube/automations`, `PATCH` / `DELETE /v1/youtube/automations/{id}`, `POST /v1/youtube/automations/run` | `content:read` to list, `content:write` to change |
+| Change where links go | `POST /v1/links/change-destination` | `links:write` (and `content:write` with `update_automations`) |
+
+## Preview, then change
+
+The tools that write to YouTube work in two steps, because **YouTube has no undo**:
+
+1. **Preview.** Read from Trakyo's copy of your descriptions. Nothing is sent to YouTube and nothing changes. Each video that would change is listed with its `content_item_id`.
+2. **Change.** Send up to **10** of those ids. Each video is changed one at a time, from the description YouTube has **now**, so a video edited on YouTube since is handled correctly, and one with nothing left to change answers `nothing_to_do`.
+
+```bash
+curl "https://api.trakyo.io/v1/youtube/original-links" \
+  -H "Authorization: Bearer tky_live_..."
+
+curl -X POST "https://api.trakyo.io/v1/youtube/original-links" \
+  -H "Authorization: Bearer tky_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{ "content_item_ids": ["ci_3fa85f64-5717-4562-b3fc-2c963f66afa6"] }'
+```
+
+The answer gives each video's `status` (`done`, `nothing_to_do` or `failed`, with a `reason`), and two more fields:
+
+| Field | Meaning |
+|---|---|
+| `stopped` | The batch stopped early: today's YouTube limit is used (`quota`, `account_budget`, `project_budget`), YouTube asked to slow down (`rate_limited`), or YouTube editing is switched off for the account (`editing_disabled`). |
+| `not_tried` | The videos the batch did not reach. Nothing was written for them: send them again later. |
+
+When one channel's connection refuses (it needs reconnecting, say), that channel's other videos in the batch get the same answer without another call.
+
+Each changed video costs 51 units of the account's daily YouTube budget.
+
+## Put my own links back
+
+Swaps every Trakyo link in your descriptions for the page it goes to, UTM tags included. Other links, and other accounts' links, are left alone. Your Trakyo links themselves keep working. Putting links back first switches off the account's description automations, or they would add tracked links again.
+
+## Find & Replace
+
+```json
+{ "find": "old-offer.com", "replace": "new-offer.com", "content_item_ids": ["ci_…"] }
+```
+
+`match_mode` is `plain` (the default) or `regex`, an RE2 regular expression: `$1` is the first group, `$$` a dollar sign. `case_sensitive` and `whole_word` default to `false`; `channel_id` keeps it to one channel. A pattern that can match empty text is refused, and so is `<` or `>` in the replacement: YouTube refuses both characters in a description.
+
+## Bulk Update
+
+Gives each video its **own** tracked link to `destination_url`, so clicks are counted per video. A link the video already has to that page, on that domain, is reused.
+
+| `flow` | What it does |
+|---|---|
+| `replace` | Swaps `source_url` in each description for the video's tracked link. `match: "hostname"` swaps any URL on its host. |
+| `add` | Puts `link_text` and the video's tracked link on top of each description that does not have it yet. |
+
+`domain_id` (from `GET /v1/domains`) picks the domain for new links. A `source_url` that is already a Trakyo link is refused: to send links somewhere else, use **Change where links go**.
+
+## Track new videos automatically
+
+The rules that put Trakyo links in the descriptions of new videos, the same ones as in the app. An account can have 10. `POST /v1/youtube/automations/run` runs them now instead of on the next hourly run.
+
+## Change where links go
+
+```json
+{ "from": "https://old.example.com/apply", "to": "https://new.example.com/apply", "dry_run": true }
+```
+
+Points every short link that goes to `from` at `to`, keeping each link's own tracking parameters. Your short links stay the same, so links already posted (and printed QR codes) keep working, and past clicks keep their history. `dry_run: true` returns the plan and changes nothing. A change moves at most 50 links per call and answers `remaining`: send the same body again, with a **new** `Idempotency-Key`, until it is `0`. `update_automations: true` also moves the YouTube automations that use `from`.

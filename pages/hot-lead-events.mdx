@@ -1,0 +1,86 @@
+---
+title: Hot lead events
+description: Follow the moments your leads turn hot, from the API or as an MCP event in Claude Code.
+---
+
+A lead turns hot when its intent score reaches 75 or more from below. Trakyo records each of those moments, and you can follow them two ways:
+
+| Way | For |
+|---|---|
+| `GET /v1/leads/hot-events` | Your own code: ask for what is new, as often as you like |
+| The MCP event `lead.hot` | An AI assistant that subscribes to events, such as Claude Code: it is told about each new hot lead and can act on it |
+
+The same lead appears again only after 24 hours. Moments are kept 30 days.
+
+## Follow the feed
+
+Start with `after=latest`. It returns no moments, only a cursor for now:
+
+```bash
+curl "https://api.trakyo.io/v1/leads/hot-events?after=latest" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "list",
+  "data": [],
+  "has_more": false,
+  "truncated": false,
+  "cursor": "0.1797547772162",
+  "url": "/v1/leads/hot-events"
+}
+```
+
+Then ask again with that cursor, every few seconds or minutes, and keep the cursor each answer gives you:
+
+```bash
+curl "https://api.trakyo.io/v1/leads/hot-events?after=0.1797547772162" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "hot_1006",
+      "object": "lead_hot_event",
+      "lead_id": "lead_4473a793-1e29-4dec-864b-1809c5cd8d7d",
+      "score": 88,
+      "previous_score": 60,
+      "occurred_at": "2026-12-17T22:49:47.432Z"
+    }
+  ],
+  "has_more": false,
+  "truncated": false,
+  "cursor": "1006.1797547790302",
+  "url": "/v1/leads/hot-events"
+}
+```
+
+Read the lead itself, with its contact details and journey, with `GET /v1/leads/{id}`. Reading the feed needs the `leads:read` scope.
+
+| Field | Meaning |
+|---|---|
+| `data` | The moments after your cursor, oldest first, at most `limit` (1–100, default 50) |
+| `has_more` | More are waiting: ask again at once |
+| `cursor` | Pass it as `after` next time, exactly as it is. It moves forward even when nothing happened, so a quiet account's cursor never goes stale |
+| `truncated` | Your cursor was older than 30 days, so some moments may be gone. The page starts from the oldest one kept |
+
+A moment is served about 15 seconds after it happens. Without `after`, the feed starts from the oldest moment kept.
+
+## In Claude Code
+
+The Trakyo MCP connector offers the event `lead.hot`. Claude Code can subscribe to it: when one of your leads turns hot, Claude is told within about 30 seconds and can look the lead up, draft the follow-up or flag the deal, without you asking.
+
+1. Use Claude Code v2.1.345 or later, in a local terminal, on a Pro, Max or Ultra plan, with Trakyo connected (`claude mcp add --transport http trakyo https://mcp.trakyo.io/mcp`).
+2. Start it with MCP events on: `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude`.
+3. Ask, for example: "Subscribe to Trakyo's hot lead event. When a lead turns hot, look it up and draft a follow-up email for me."
+4. Approve the subscription when Claude asks.
+
+The event carries the lead's id and score, not their name or contact details, so Claude reads those with the `get_lead` tool. Agency connections can follow one client account with the event's `account_id` argument.
+
+:::note
+MCP events are a beta in Claude Code, and claude.ai connectors can't receive them yet. Claude still asks your permission before it uses a tool, unless you allowed that tool beforehand.
+:::

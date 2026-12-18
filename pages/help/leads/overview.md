@@ -64,7 +64,8 @@ Click **Filters** to narrow the list.
 ![The Filter leads dialog](./lead-filters.png)
 
 - **Include** — only show leads who did this: **Customers**, **Booked Calls**, **Opt-ins**.
-- **Exclude** — hide leads who did this, using the same three.
+  Tick one and a list opens under it, so you can pick which products, calls or forms.
+- **Exclude** — hide leads who did this, using the same three, with the same list.
 - **Intent** — **Hot**, **Warm** or **Cold**.
 - **Date added** — All time, Last 7 days, Last 30 days, Last 90 days, Last 12 months, or a
   custom range from the calendar.
@@ -74,17 +75,35 @@ Click **Filters** to narrow the list.
 - **First touch source** — where each lead first came from, as the **First touch** column shows
   it. Include and Exclude work the same way here. The list of sources is the one built for your
   account, so it matches the places you actually publish.
-- **Refine** — four dropdowns: **Forms**, **Sources**, **Content** and **Countries**. Sources
-  under **Refine** matches any click on a tracked link, not only the first touch.
+- **Refine** — three dropdowns: **Sources**, **Content** and **Countries**. Sources under
+  **Refine** matches any click on a tracked link, not only the first touch.
 
 ![The Refine dropdowns at the bottom of the dialog](./lead-filters-refine.png)
 
 **Apply** puts the filter on the list, **Reset** clears everything and **Cancel** closes the
 dialog without changing anything.
 
+### Pick which calls, products or forms
+
+Tick **Booked Calls**, **Customers** or **Opt-ins** and a list opens under the card. It reads
+**All calls**, **All products** or **All forms** until you pick some.
+
+1. Leave it on **All** to keep everyone who booked, paid or opted in.
+2. Or open the list and pick one or more names: your calendars and event types, your products,
+   or your forms.
+3. Under **Exclude**, the names you pick are hidden and everyone else stays.
+
+![Opt-ins included for one form, and another form excluded](./lead-filters-names.png)
+
+You can use both sides of one card. Include **Booked Calls** with your discovery call and exclude
+your strategy call to see the people who had the first call but not the second. When **Include**
+is ticked, **Exclude** asks you to pick which ones to hide.
+
+Each name you pick shows as a chip above the list. A red chip is a name you hid.
+
 :::tip
 Filter to **Opt-ins** included and **Customers** excluded to get the people who put their hand
-up but have not bought yet.
+up but have not bought yet. Pick one form under **Opt-ins** to see who came through that form.
 :::
 
 ---

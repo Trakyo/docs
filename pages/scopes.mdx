@@ -22,6 +22,7 @@ Grant the minimum set your integration needs — read scopes for dashboards, wri
 | `transactions:read` | `GET /v1/transactions`, `GET /v1/transactions/{id}` |
 | `transactions:write` | `POST /v1/transactions`, `PATCH`/`DELETE /v1/transactions/{id}` |
 | `conversions:read` / `conversions:write` | Server-side [conversions](/docs/conversions) |
+| `memory:read` / `memory:write` | Read and forget what your [setup partner remembers](/docs/memory). Only the account owner can grant them. |
 | `agency:read` | `GET /v1/accounts`, and the `X-Trakyo-Account` header on any `GET` — read your [agency's client accounts](/docs/agency). Mintable only by an account that has clients. |
 
 ## Two quirks worth knowing

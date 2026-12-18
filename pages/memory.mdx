@@ -1,0 +1,74 @@
+---
+title: Memory
+description: Read and forget what your setup partner remembers about your account.
+---
+
+Your setup partner, the chat beside the setup steps and on your dashboard, remembers a few facts about your account so you don't have to repeat yourself. You can see them in the app under **What I know**, and in the API too:
+
+| What | Endpoint | Scope |
+|---|---|---|
+| List what the partner remembers | `GET /v1/memory` | `memory:read` |
+| Forget a fact | `DELETE /v1/memory/{id}` | `memory:write` |
+
+Only the account owner can give a key the Memory scopes. This is your own account only: `X-Trakyo-Account` is not accepted here.
+
+## List the facts
+
+```bash
+curl "https://api.trakyo.io/v1/memory" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "list",
+  "has_more": false,
+  "url": "/v1/memory",
+  "data": [
+    {
+      "object": "memory",
+      "id": "mem_3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "fact": "we sell a coaching program",
+      "source": "chat",
+      "created_at": "2026-12-11T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+Facts come oldest first, all on one page. Each says where it came from:
+
+| `source` | Meaning |
+|---|---|
+| `chat` | Something you told the partner, saved in your own words. |
+| `setup` | Something you did in the setup steps, like "Connected Stripe." |
+
+## Forget a fact
+
+Forgetting needs `?confirm=true`. Try `?dry_run=true` first: it shows the fact and whether forgetting it also clears your conversation, and forgets nothing.
+
+```bash
+curl -X DELETE "https://api.trakyo.io/v1/memory/mem_3fa85f64-5717-4562-b3fc-2c963f66afa6?dry_run=true" \
+  -H "Authorization: Bearer tky_live_..."
+
+curl -X DELETE "https://api.trakyo.io/v1/memory/mem_3fa85f64-5717-4562-b3fc-2c963f66afa6?confirm=true" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+The partner forgets the fact, just like **Forget** in the app:
+
+- **A `chat` fact** is deleted, the same words are never saved again, and your conversation with the partner is cleared, so it can't learn the fact again from it.
+- **A `setup` fact** is only deleted. It comes back if you do that step again.
+
+| Answer | When |
+|---|---|
+| `200` `{ "object": "memory", "id": "mem_…", "deleted": true }` | Forgotten. |
+| `200` with `"dry_run": true`, the `fact`, its `source` and `clears_conversation` | A dry run. Nothing changed. |
+| [`400 confirmation_required`](/docs/errors/confirmation_required) | Neither `?confirm=true` nor `?dry_run=true`. |
+| [`400 bad_request`](/docs/errors/bad_request) | The id isn't a `mem_` id. |
+| [`404 not_found`](/docs/errors/not_found) | Your account has no such fact. |
+| [`409 conflict`](/docs/errors/conflict) | The partner is writing a reply right now. Try again in a moment. |
+
+## In the Trakyo connector
+
+The connector for Claude and ChatGPT has `list_memory` and `forget_memory`. A connection made before memory arrived doesn't have the Memory scopes: reconnect it to add them.

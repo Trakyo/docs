@@ -12,13 +12,16 @@ The tools under **YouTube Tracking → Manage tracking** in the app are in the A
 | Bulk Update | `POST /v1/youtube/bulk-update/preview`, `POST /v1/youtube/bulk-update` | `content:read` to preview, `content:write` to change |
 | Track new videos automatically | `GET` / `POST /v1/youtube/automations`, `PATCH` / `DELETE /v1/youtube/automations/{id}`, `POST /v1/youtube/automations/run` | `content:read` to list, `content:write` to change |
 | Change where links go | `POST /v1/links/change-destination` | `links:write` (and `content:write` with `update_automations`) |
+| A change's outcome | `GET /v1/youtube/changes/{id}` | `content:read` |
 
-## Preview, then change
+## Preview, ask, then the user approves
 
-The tools that write to YouTube work in two steps, because **YouTube has no undo**:
+The tools that write to YouTube never change it on an API call. **The user approves every change in Trakyo first**, because YouTube has no undo:
 
 1. **Preview.** Read from Trakyo's copy of your descriptions. Nothing is sent to YouTube and nothing changes. Each video that would change is listed with its `content_item_id`.
-2. **Change.** Send up to **10** of those ids. Each video is changed one at a time, from the description YouTube has **now**, so a video edited on YouTube since is handled correctly, and one with nothing left to change answers `nothing_to_do`.
+2. **Ask.** Send up to **10** of those ids. Nothing changes yet: the answer is `202` with a change request (`ycr_…`) and its `approve_url`.
+3. **Approve.** Give the user `approve_url`. On that Trakyo page they see the exact videos and the text before and after, and press **Approve** (or **Don't change**). An API key or an AI assistant cannot approve. A request not approved within 24 hours expires.
+4. **Read what happened** with `GET /v1/youtube/changes/{id}`. Once `status` is `done`, `result` holds the tool's answer. Each video was changed one at a time from the description YouTube has **now**, so a video edited on YouTube since is handled correctly, and one with nothing left to change answers `nothing_to_do`.
 
 ```bash
 curl "https://api.trakyo.io/v1/youtube/original-links" \
@@ -28,14 +31,18 @@ curl -X POST "https://api.trakyo.io/v1/youtube/original-links" \
   -H "Authorization: Bearer tky_live_..." \
   -H "Content-Type: application/json" \
   -d '{ "content_item_ids": ["ci_3fa85f64-5717-4562-b3fc-2c963f66afa6"] }'
+# 202: { "object": "youtube_change", "id": "ycr_…", "status": "pending", "approve_url": "https://app.trakyo.io/youtube/approve/…" }
+
+curl "https://api.trakyo.io/v1/youtube/changes/ycr_…" \
+  -H "Authorization: Bearer tky_live_..."
 ```
 
-The answer gives each video's `status` (`done`, `nothing_to_do` or `failed`, with a `reason`), and two more fields:
+`status` is `pending`, `running`, `done`, `failed` (it stopped before any video; see `error`), `declined` or `expired`. In `result`, each video has a `status` (`done`, `nothing_to_do` or `failed`, with a `reason`), and two more fields:
 
 | Field | Meaning |
 |---|---|
 | `stopped` | The batch stopped early: today's YouTube limit is used (`quota`, `account_budget`, `project_budget`), YouTube asked to slow down (`rate_limited`), or YouTube editing is switched off for the account (`editing_disabled`). |
-| `not_tried` | The videos the batch did not reach. Nothing was written for them: send them again later. |
+| `not_tried` | The videos the batch did not reach. Nothing was written for them: ask again for them. |
 
 When one channel's connection refuses (it needs reconnecting, say), that channel's other videos in the batch get the same answer without another call.
 
@@ -66,7 +73,7 @@ Gives each video its **own** tracked link to `destination_url`, so clicks are co
 
 ## Track new videos automatically
 
-The rules that put Trakyo links in the descriptions of new videos, the same ones as in the app. An account can have 10. `POST /v1/youtube/automations/run` runs them now instead of on the next hourly run.
+The rules that put Trakyo links in the descriptions of new videos, the same ones as in the app. An account can have 10. A rule saved or changed through the API is saved **switched off**; the answer carries a `change_request` whose `approve_url` the user opens to switch it on. `enabled: false` switches a rule off at once. `POST /v1/youtube/automations/run` asks to run them now instead of on the next hourly run, and also waits for the user's approval.
 
 ## Change where links go
 

@@ -82,6 +82,8 @@ and notes — your payment history and your short links, across the whole accoun
 It is view-only unless you ticked **allow changes** on the approval screen, and a deletion
 always asks you to confirm in the chat first.
 
+Your assistant sees only the accounts you can open in Trakyo. It can never change anything on YouTube by itself: when it asks to change your video descriptions or pinned comments, it gives you a link, and nothing changes until you approve it on that Trakyo page.
+
 :::note
 Agencies also see **read all your client accounts** on that screen. Leave it ticked to ask
 about any client you manage, read-only.

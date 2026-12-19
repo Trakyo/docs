@@ -19,7 +19,7 @@ The tools under **YouTube Tracking → Manage tracking** in the app are in the A
 The tools that write to YouTube never change it on an API call. **The user approves every change in Trakyo first**, because YouTube has no undo:
 
 1. **Preview.** Read from Trakyo's copy of your descriptions. Nothing is sent to YouTube and nothing changes. Each video that would change is listed with its `content_item_id`.
-2. **Ask.** Send up to **10** of those ids. Nothing changes yet: the answer is `202` with a change request (`ycr_…`) and its `approve_url`.
+2. **Ask.** Send up to **10** of those ids. Nothing changes yet: the answer is `202` with a change request (`ycr_…`) and its `approve_url`. An id the preview does not list is refused (`400` on `content_item_ids`, naming it): the user approves what they are shown.
 3. **Approve.** Give the user `approve_url`. On that Trakyo page they see the exact videos and the text before and after, and press **Approve** (or **Don't change**). An API key or an AI assistant cannot approve. A request not approved within 24 hours expires.
 4. **Read what happened** with `GET /v1/youtube/changes/{id}`. Once `status` is `done`, `result` holds the tool's answer. Each video was changed one at a time from the description YouTube has **now**, so a video edited on YouTube since is handled correctly, and one with nothing left to change answers `nothing_to_do`.
 
@@ -81,4 +81,4 @@ The rules that put Trakyo links in the descriptions of new videos, the same ones
 { "from": "https://old.example.com/apply", "to": "https://new.example.com/apply", "dry_run": true }
 ```
 
-Points every short link that goes to `from` at `to`, keeping each link's own tracking parameters. Your short links stay the same, so links already posted (and printed QR codes) keep working, and past clicks keep their history. `dry_run: true` returns the plan and changes nothing. A change moves at most 50 links per call and answers `remaining`: send the same body again, with a **new** `Idempotency-Key`, until it is `0`. `update_automations: true` also moves the YouTube automations that use `from`.
+Points every short link that goes to `from` at `to`, keeping each link's own tracking parameters. Your short links stay the same, so links already posted (and printed QR codes) keep working, and past clicks keep their history. `dry_run: true` returns the plan and changes nothing. A change moves at most 50 links per call and answers `remaining`: send the same body again, with a **new** `Idempotency-Key`, until it is `0`. `update_automations: true` also moves the YouTube automations that use `from`. A moved automation that was switched on is switched off, and `automations.change_requests` holds an `approve_url` per rule for the user to switch it back on.

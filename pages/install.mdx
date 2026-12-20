@@ -108,3 +108,41 @@ The same checks run from the command line with
 (Node 18+, no dependencies): it prints every redirect hop and whether the query
 string survived it, applies the static rules, and with `--api-key` calls the
 verify endpoint. Exit 0 is a pass, 1 a critical finding, 2 a fetch or usage error.
+
+## 6. What's left
+
+`GET /v1/setup/checklist` lists what is still to set up on the account, with whether
+each item is done. It is the same list as **What's left** in the app. It needs an API
+key with the `links:read` [scope](/docs/scopes).
+
+```bash
+curl -s https://api.trakyo.io/v1/setup/checklist \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "setup_checklist",
+  "done": 2,
+  "total": 5,
+  "items": [
+    { "key": "youtube", "done": true },
+    { "key": "domain", "done": true },
+    { "key": "script", "done": false },
+    { "key": "tool", "tool": "calendly", "done": false },
+    { "key": "hot_leads", "done": false }
+  ]
+}
+```
+
+- `youtube`: a YouTube channel is connected. Listed when the funnel names YouTube, or
+  one is connected.
+- `domain`: a custom domain is added.
+- `script`: the tag is on the site (a visit in the last 14 days).
+- `tool`: one per tool picked in setup that Trakyo connects, named in `tool`
+  (`calendly`, `stripe`, `typeform`, `gohighlevel`…).
+- `youtube_links`: video links are tracked. Listed once YouTube is connected.
+- `hot_leads`: a hot-lead alert is on. Listed when the funnel has a sign-up form.
+
+Items are listed only when they apply, in the order the app shows them. An account set
+up only for its clients gets an empty list.

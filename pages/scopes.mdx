@@ -11,7 +11,7 @@ Grant the minimum set your integration needs — read scopes for dashboards, wri
 
 | Scope | Unlocks |
 |---|---|
-| `links:read` | `GET /v1/links`, `GET /v1/links/{domain_id}/{key}`, `GET …/clicks`, `GET /v1/destinations`, [country rules](/docs/country-rules), **`GET /v1/domains`, and `POST /v1/setup/verify`** |
+| `links:read` | `GET /v1/links`, `GET /v1/links/{domain_id}/{key}`, `GET …/clicks`, `GET /v1/destinations`, [country rules](/docs/country-rules), **`GET /v1/domains`, `POST /v1/setup/verify` and `GET /v1/setup/checklist`** |
 | `links:write` | `POST /v1/links`, `PATCH`/`DELETE /v1/links/{domain_id}/{key}`, setting [country rules](/docs/country-rules), `POST /v1/links/change-destination` |
 | `metrics:read` | `GET /v1/metrics`, `GET /v1/metrics/timeseries`, `GET /v1/funnel` |
 | `content:read` | `GET /v1/content`, `GET /v1/content/{id}`, **the sources reads** (`GET /v1/sources`, `GET /v1/sources/{id}`), and the previews of the [YouTube tools](/docs/youtube-tools) |
@@ -28,7 +28,7 @@ Grant the minimum set your integration needs — read scopes for dashboards, wri
 
 - **There is no `sources:read`.** Source *reads* are covered by `content:read` — sources are the content leaderboard grouped one level up, so read access travels together. Only source *writes* have their own scope.
 - **`agency:read` grants no data by itself.** It makes the `X-Trakyo-Account` header eligible; whether a given account is readable is re-checked against your client list on every request. See [Agency client access](/docs/agency).
-- **There is no `domains` scope.** The read-only `GET /v1/domains` sits under `links:read`, since domain ids exist to be used when creating links. `POST /v1/setup/verify` sits there too — it checks that your tracking script is loaded from one of those same domains, so it reads exactly what `GET /v1/domains` returns. It is a `POST` only because it takes a URL to check; it writes nothing.
+- **There is no `domains` scope.** The read-only `GET /v1/domains` sits under `links:read`, since domain ids exist to be used when creating links. `POST /v1/setup/verify` sits there too — it checks that your tracking script is loaded from one of those same domains, so it reads exactly what `GET /v1/domains` returns. It is a `POST` only because it takes a URL to check; it writes nothing. `GET /v1/setup/checklist`, what is left to set up, sits beside it for the same reason.
 
 ## Practical guidance
 

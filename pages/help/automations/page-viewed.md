@@ -125,7 +125,7 @@ A path matches however the visitor arrived. A full URL carries whatever UTMs hap
         "proxy": false,
         "relay": false,
         "hosting": false,
-        "residential_proxy": false
+        "residential_proxy": null
       },
       "language": "en-US"
     }

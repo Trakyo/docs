@@ -83,7 +83,7 @@ Each click carries signals about who made it, the same ones the dashboard shows.
 | `bot` | The click came from a server or cloud host (a link checker or automated tool), not from iCloud Private Relay. Also true when the browser claims to be one it is not, such as a desktop Chrome posing as an iPhone. |
 | `in_app` | The link was opened inside another app's browser (Instagram, TikTok, …). |
 | `vpn` | The IP is a commercial VPN. |
-| `residential_proxy` | The IP is a residential proxy service. |
+| `residential_proxy` | Not reported: always `null`. The data behind it flagged about a quarter of all clicks, mostly mobile networks that thousands of phones share, so it said more about the network than about the visitor. It will come back once a better check is ready. |
 | `tor` | The IP is a Tor exit node. |
 | `icloud_relay` | The IP is iCloud Private Relay. These are real people, so they never count as `bot`. |
 | `private_window` | The link's page found a private (incognito) window. A bot is never counted here. |
@@ -96,7 +96,7 @@ curl "https://api.trakyo.io/v1/destinations?period=30d" \
 ```
 
 ```json
-"signals": { "bot": 41, "in_app": 312, "vpn": 9, "residential_proxy": 0, "tor": 0, "icloud_relay": 27, "private_window": 18 }
+"signals": { "bot": 41, "in_app": 312, "vpn": 9, "residential_proxy": null, "tor": 0, "icloud_relay": 27, "private_window": 18 }
 ```
 
 ## Why the numbers disagree — and what that tells you

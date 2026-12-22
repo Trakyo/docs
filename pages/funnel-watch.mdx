@@ -1,0 +1,68 @@
+---
+title: Funnel watch
+description: See which part of a funnel stopped sending, from the API or the MCP connector.
+---
+
+Once a day Trakyo checks each part of an account's funnel, source by source: link clicks and site visits, sign-ups, bookings and payments. A source that was sending regularly and then goes silent for 7 days usually means a broken connection, such as a Calendly webhook that was removed. Trakyo's partner tells the customer in the app, and you can read the same check two ways:
+
+| Way | For |
+|---|---|
+| `GET /v1/funnel/watch` | Your own code, or a dashboard of your clients' accounts |
+| The MCP tool `get_funnel_watch` | An AI assistant connected to Trakyo, such as Claude |
+
+It needs an API key with the `metrics:read` [scope](/docs/scopes). The check runs once a day, so asking more often returns the same answer.
+
+## Read it
+
+```bash
+curl -s https://api.trakyo.io/v1/funnel/watch \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "funnel_watch",
+  "stopped": 1,
+  "items": [
+    {
+      "stage": "traffic",
+      "source": "click",
+      "state": "working",
+      "last_at": "2026-12-21T09:12:44.512+00:00",
+      "count_7d": 412,
+      "week_before": 389.5,
+      "checked_at": "2026-12-21T13:50:02.318+00:00",
+      "expected": false,
+      "announced_at": null
+    },
+    {
+      "stage": "booking",
+      "source": "calendly_booking",
+      "state": "stopped",
+      "last_at": "2026-12-11T16:03:10.077+00:00",
+      "count_7d": 0,
+      "week_before": 9.25,
+      "checked_at": "2026-12-21T13:50:02.318+00:00",
+      "expected": false,
+      "announced_at": "2026-12-21T14:20:31.904+00:00"
+    }
+  ]
+}
+```
+
+- `stopped`: how many sources stopped, leaving out those the customer said are on purpose.
+- `stage`: `traffic`, `signup`, `booking` or `payment`. Items come in that order, the newest source first in each.
+- `source`: the kind of event it sends (`click`, `visit`, `typeform_submission`, `calendly_booking`, `stripe_payment`…).
+- `state`:
+  - `working`: events in the last 7 days.
+  - `stopped`: none in the last 7 days, after at least 2 a week on at least 3 different days in the 4 weeks before.
+  - `quiet`: none in the last 7 days, and too few before to say.
+- `count_7d`: events in the last 7 days. `week_before`: the average a week over the 4 weeks before.
+- `expected`: the customer pressed **We paused it** in the app. Not counted in `stopped`.
+- `announced_at`: when Trakyo's partner told the customer this source stopped; `null` if it has not.
+
+A stage with no items had nothing in the last 35 days. A stopped source stays listed for 90 days after its last event.
+
+## Agencies
+
+An agency key with the `agency:read` scope reads a client's funnel watch with the `X-Trakyo-Account` header. See [Agency client access](/docs/agency).

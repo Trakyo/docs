@@ -1,0 +1,82 @@
+---
+title: LinkedIn Ads
+description: Read what you spent on LinkedIn ads, per campaign, ad set and ad, from the API or the MCP connector.
+---
+
+Trakyo syncs the spend of your LinkedIn ad accounts every night: what each campaign, ad set and ad spent, with its impressions, clicks, cost per click and click-through rate. You can read the same numbers two ways:
+
+| Way | For |
+|---|---|
+| `GET /v1/linkedin-ads` | Your own code, or a dashboard |
+| The MCP tool `get_linkedin_ads` | An AI assistant connected to Trakyo, such as Claude |
+
+It needs an API key with the `metrics:read` [scope](/docs/scopes).
+
+Connect LinkedIn in the app under **Integrations → LinkedIn Ads → Connect**. Under **Manage**, choose which ad accounts sync. When you switch one on, Trakyo pulls its last 90 days.
+
+## Read it
+
+```bash
+curl "https://api.trakyo.io/v1/linkedin-ads?period=30d&level=campaign" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "list",
+  "data": [
+    {
+      "object": "linkedin_campaign",
+      "id": "123456789",
+      "name": "Spring webinar",
+      "ad_account_id": "507000001",
+      "campaign_id": null,
+      "ad_set_id": null,
+      "status": null,
+      "spend": "412.50",
+      "impressions": 38210,
+      "clicks": 287,
+      "cost_per_click": "1.44",
+      "click_through_rate": 0.8
+    }
+  ],
+  "has_more": false,
+  "url": "/v1/linkedin-ads",
+  "level": "campaign",
+  "range": { "start": "2026-11-24", "end": "2026-12-23", "timezone": "UTC" },
+  "currency": "USD",
+  "total_count": 1,
+  "totals": {
+    "spend": "412.50",
+    "impressions": 38210,
+    "clicks": 287,
+    "cost_per_click": "1.44",
+    "click_through_rate": 0.8
+  },
+  "refused_ad_account_ids": []
+}
+```
+
+- `level`: `campaign` (the default), `ad_set` or `ad`. LinkedIn's own API calls these a campaign group, a campaign and a creative.
+- `spend`: what LinkedIn charged in the range, in USD. `impressions` and `clicks` are the numbers LinkedIn reports.
+- `cost_per_click`: spend ÷ clicks. `null` when there are no clicks.
+- `click_through_rate`: clicks ÷ impressions, as a percentage. `null` under 5 impressions.
+- `status`: LinkedIn's status for the ad set or ad. `null` on campaign rows.
+- `totals`: adds up every row the filters select, not only the rows on this page.
+- `refused_ad_account_ids`: ad accounts that are switched on, but whose spend LinkedIn will not show. Their spend is missing from the rows. It is `[]` when there are none, and `null` when Trakyo could not check this time. Someone who can see that ad account needs to reconnect LinkedIn in the app.
+
+## Narrow it down
+
+- `campaign_id` shows only one campaign's ad sets or ads. `ad_set_id` shows only one ad set's ads, and works at `ad_set` and `ad` levels. Use the `id` from a row.
+- `period` is `24h`, `7d`, `30d` (the default) or `90d`. Or give `start` and `end`, and `timezone` (IANA, default `UTC`), as on the other analytics endpoints.
+- `limit` (1 to 200, default 50) and `offset` page through the rows. Rows are ordered by spend, highest first.
+
+An agency key reads a client's numbers with the `X-Trakyo-Account` header, as with the other endpoints. See [Agency client access](/docs/agency).
+
+## Ask an AI assistant
+
+The MCP tool `get_linkedin_ads` takes the same filters. Ask in plain words, for example "Which LinkedIn campaign costs the most per click this month?"
+
+## What it does not show yet
+
+LinkedIn ads do not get credit for opt-ins, bookings or sales yet, so there is no ROAS for them. For leads and revenue by channel, use the sources reads (`GET /v1/sources`).

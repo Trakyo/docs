@@ -103,7 +103,7 @@ All of these are text fields, so you get is, is not, contains, does not contain,
         "proxy": false,
         "relay": false,
         "hosting": false,
-        "residential_proxy": false
+        "residential_proxy": null
       },
       "language": "en-US"
     }

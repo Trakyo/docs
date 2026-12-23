@@ -141,8 +141,12 @@ curl -s https://api.trakyo.io/v1/setup/checklist \
 - `script`: the tag is on the site (a visit in the last 14 days).
 - `tool`: one per tool picked in setup that Trakyo connects, named in `tool`
   (`calendly`, `stripe`, `typeform`, `gohighlevel`…).
+- `custom_form`: a test from your own form arrived tracked: a custom form submission
+  carrying its visitor ID (`trakyo_id`) in the last 30 days. Listed when a custom form
+  was picked in setup.
 - `youtube_links`: video links are tracked. Listed once YouTube is connected.
 - `hot_leads`: a hot-lead alert is on. Listed when the funnel has a sign-up form.
 
-Items are listed only when they apply, in the order the app shows them. An account set
+Items are listed only when they apply, in the order the app shows them. New keys may be added
+over time: skip a `key` you do not know. An account set
 up only for its clients gets an empty list.

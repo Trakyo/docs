@@ -131,6 +131,10 @@ curl -s https://api.trakyo.io/v1/setup/checklist \
     { "key": "script", "done": false },
     { "key": "tool", "tool": "calendly", "done": false },
     { "key": "hot_leads", "done": false }
+  ],
+  "nudges": [
+    { "key": "meta_capi" },
+    { "key": "payments", "count": 6 }
   ]
 }
 ```
@@ -150,3 +154,16 @@ curl -s https://api.trakyo.io/v1/setup/checklist \
 Items are listed only when they apply, in the order the app shows them. New keys may be added
 over time: skip a `key` you do not know. An account set
 up only for its clients gets an empty list.
+
+`nudges` lists what the account is missing that would bring it more, as Trakyo's partner says it
+in the app. A nudge the customer chose not to see again is left out.
+
+- `meta_capi`: Meta Ads is connected, but no Conversions API dataset is on, so Meta is not told
+  who bought.
+- `hot_leads`: 5 or more people signed up in the last 30 days and no hot-lead alert is on.
+  `count` is the sign-ups.
+- `payments`: 3 or more calls were booked in the last 30 days, no payment was recorded in the
+  last 90 days, and no payment tool (Stripe, Whop, Fanbasis, Teachable) is connected. `count`
+  is the bookings.
+
+A count stops at 2,000. New keys may be added over time: skip one you do not know.

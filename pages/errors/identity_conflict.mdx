@@ -1,18 +1,19 @@
 ---
 title: identity_conflict
-description: "409 — the id names a different person than your other identifiers."
+description: "409: the external_id already names a different person, so Trakyo will not merge them automatically."
 ---
 
 **HTTP 409 · type `invalid_request_error`**
 
-`external_id` and the other identifiers you sent name different people, so Trakyo merged nothing. It happens when:
+The app user id you sent already names one lead, and the other identifiers in the same request (`trakyo_id`, `click_id`, email, phone) point to a different lead. Trakyo does not merge two leads on its own in these cases:
 
-- the id already belongs to a lead with a **different email**;
-- a do-not-merge was recorded between the two leads;
-- the merge would join too many people;
-- the lead already holds another app user id.
+- both leads hold an email, and no email is shared between them
+- a person has recorded that the two must not be merged
+- the merge would join more people than is safe
 
-One app user id with two people's details is a shared login or two people, and that is a person's decision in the app, not a silent merge. Returned by `POST /v1/identify` (`param: "external_id"`). A conversion never meets it: its event is recorded on the id's person and nothing is merged (`identity.result: kept`).
+Nothing is linked and nothing is merged. This error comes only from `POST /v1/identify` (`param: external_id`).
+
+`POST /v1/conversions` never returns this error. When the id names a different person, the conversion is recorded on the id's lead and the response says `identity.result: kept`. Nothing is merged.
 
 ```json
 {
@@ -27,7 +28,13 @@ One app user id with two people's details is a shared login or two people, and t
 }
 ```
 
-## How to fix it
+## How to fix
 
-- Check that `external_id` is your user's own id, not a team or workspace id.
-- Open both leads in the app (**Leads**) and merge them by hand if they really are one person.
+This is a person's decision, by design. Open the two leads in the app:
+
+- If they are one person, merge them in the app, then retry the request.
+- If they are two people, your app is reusing one id across them, such as a team id, a workspace id or a shared login. Fix the id on your side.
+
+:::info[Learn more]
+See **[Identify app users](/docs/identify#results)** for the results and the refusals.
+:::

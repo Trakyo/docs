@@ -1,13 +1,13 @@
 ---
 title: blocked_identifier
-description: "422 — the id sent is a placeholder that cannot identify a person."
+description: "422: the external_id is a placeholder that cannot identify one person."
 ---
 
 **HTTP 422 · type `invalid_request_error`**
 
-The `external_id` you sent is a placeholder value (`0`, `guest`, `undefined`, `null`, `[object Object]`, …), and nothing else in the request identifies a person. Stored, it would merge every user who shares it into one lead, so Trakyo refuses it and writes nothing.
+The app user id you sent as `external_id` is a placeholder, so Trakyo will not use it to find a person. It comes from `POST /v1/identify` (`param: external_id`) or from `identity.external_id` on `POST /v1/conversions` (`param: identity.external_id`).
 
-Returned by `POST /v1/identify` (`param: "external_id"`) and by `POST /v1/conversions` when `identity.external_id` is a placeholder and no other identifier was sent (`param: "identity.external_id"`).
+Stored and matched, a placeholder would link thousands of users to one lead. Refused values include `0`, `-1`, `guest`, `anon`, `user`, `id`, `user_id`, `default`, `placeholder`, `undefined`, `null`, `nan`, `[object Object]` and a blank value. The check ignores case.
 
 ```json
 {
@@ -22,7 +22,16 @@ Returned by `POST /v1/identify` (`param: "external_id"`) and by `POST /v1/conver
 }
 ```
 
-## How to fix it
+## What happens on each call
 
-- Send your app's real user id: stable for the life of the account, and never shared by two people.
-- On a conversion, also send the buyer's `trakyo_id`, email or phone.
+- **`POST /v1/identify`**: nothing is written. The request fails.
+- **`POST /v1/conversions`, with no other identifier**: the conversion is refused with this error.
+- **`POST /v1/conversions`, with `trakyo_id`, `click_id`, `email` or `phone`**: the conversion is recorded and the placeholder is stored, but it is not used to match. You get `201`.
+
+## How to fix
+
+This is almost always a bug in the code that calls Trakyo. It runs before the user id exists, or it sends a missing value as text. Send your app's real, stable user id, and send the call only once that id is known. Do not work around it by adding a prefix or suffix. If the user has no id yet, leave `external_id` out and identify them later.
+
+:::info[Learn more]
+See **[Identify app users](/docs/identify)** for what makes a good `external_id`.
+:::

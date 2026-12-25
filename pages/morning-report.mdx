@@ -1,0 +1,98 @@
+---
+title: Morning report
+description: Read and change the morning report, the message about yesterday's numbers sent to Slack or email, from GET and PATCH /v1/morning-report or the MCP connector.
+---
+
+The morning report is one message each morning about yesterday's numbers: visitors, sign-ups, trials, paying customers, revenue and your best source. Each number has an arrow against your usual day, the daily average of the 7 days before. It can also carry one short AI paragraph on what changed. The paragraph is optional, so a report can arrive without it. The report goes to a Slack channel or to one email address. Turn it on in **Settings**, or read and change the same setting here.
+
+| Way | For |
+| -- | -- |
+| `GET` and `PATCH /v1/morning-report` | Your own code |
+| The MCP tools `get_morning_report` and `set_morning_report` | An AI assistant connected to Trakyo, such as Claude |
+
+Reading needs an API key with the `automations:read` **[scope](/docs/scopes)**. Changing it needs `automations:write`. A change that sends the account's numbers somewhere (turning it on, or setting `email_to` or `slack_webhook_url`) also needs `metrics:read`, because the report carries those numbers.
+
+## Read it
+
+```bash
+curl "https://api.trakyo.io/v1/morning-report" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "morning_report",
+  "enabled": true,
+  "channel": "slack",
+  "slack_connected": true,
+  "email_to": null,
+  "send_hour": 8,
+  "timezone": "Europe/Paris",
+  "timezone_source": "account",
+  "metrics": ["visitors", "signups", "trials", "paying", "revenue", "best_source"],
+  "last_sent_on": "2026-12-24",
+  "last_error": null,
+  "eligible": true
+}
+```
+
+`eligible` is `false` for an account that can't receive the report (a demo, paused or canceled account, or one managed by a partner account). Such an account can't turn it on.
+
+## Change it
+
+Send only the fields that change. Every other field keeps its saved value.
+
+```bash
+curl -X PATCH "https://api.trakyo.io/v1/morning-report" \
+  -H "Authorization: Bearer tky_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "channel": "email",
+    "email_to": "team@example.com",
+    "send_hour": 7,
+    "metrics": ["visitors", "signups", "paying", "revenue"]
+  }'
+```
+
+The response is the settings as they now are, in the same shape as the `GET`.
+
+## Fields
+
+| Field | Type | What it does |
+| -- | -- | -- |
+| `enabled` | boolean | Turns the report on or off. |
+| `channel` | `"slack"` or `"email"` | Where it goes. `slack` needs a webhook saved. |
+| `slack_webhook_url` | string | The Slack incoming webhook URL, starting `https://hooks.slack.com/services/`. **Write-only**: it is saved in the vault and never returned. A `GET` shows only `slack_connected`. A blank value keeps the saved link. |
+| `email_to` | string or `null` | One email address. `null` or `""` sends it to the account owner's login email again. |
+| `send_hour` | integer, 0 to 23 | The hour it is sent, in the account's time zone. |
+| `timezone` | string | The account's time zone, an IANA name such as `Europe/Paris`. Saved only while the account has none (`timezone_source` is `default_utc`); otherwise it is ignored, and the time zone is changed in Settings. An unknown name is refused with `400`. |
+| `metrics` | array | 1 to 6 of `visitors`, `signups`, `trials`, `paying`, `revenue`, `best_source`, each once. The list replaces the saved one, and the numbers appear in this order. |
+
+The response also carries these read-only fields. `timezone` is the account's time zone as an IANA name, and it is `UTC` when none is set. `timezone_source` is `account` when the account has its own time zone, or `default_utc` when it has none, so the report goes out in UTC: ask the person for their zone and send `timezone`. `last_sent_on` is the day the last report was sent for, as `YYYY-MM-DD` in that time zone, or `null`. `last_error` says in one line what went wrong with the last send, or is `null` when it worked.
+
+:::note[Slack webhook]
+
+The webhook URL is a secret. Trakyo never returns it, so a `GET` shows only whether one is saved. Create the webhook in your Slack app's settings under **Incoming Webhooks**.
+
+:::
+
+## Refusals
+
+- **`400 bad_request`**: the body is not valid JSON, a field has the wrong type, or it holds a field that is not listed above.
+- **[`401 unauthorized`](/docs/errors/unauthorized)** and **[`403 insufficient_scope`](/docs/errors/insufficient_scope)**: the key is missing or lacks the scope.
+- **`422`**, with one of these codes. Nothing is changed.
+  - **[`invalid_slack_webhook`](/docs/errors/invalid_slack_webhook)**: `slack_webhook_url` is not a Slack webhook URL.
+  - **[`invalid_metrics`](/docs/errors/invalid_metrics)**: `metrics` does not hold 1 to 6 of the six names, each once.
+  - **[`slack_not_connected`](/docs/errors/slack_not_connected)**: `channel` is `slack`, and no webhook is saved or sent with this request.
+  - **[`report_not_available`](/docs/errors/report_not_available)**: `enabled` is `true`, and this account can't receive the report (`eligible` is `false` on `GET`).
+  - **[`invalid_email`](/docs/errors/invalid_email)**: `email_to` is not one email address.
+
+## Ask an AI assistant
+
+`get_morning_report` returns the same settings as the `GET`. `set_morning_report` takes the same fields as the `PATCH`, with the same meanings. Both need the account's connector key to hold the matching scope. Ask in plain words, for example "Send my morning report to the team inbox at 7 every day."
+
+---
+
+:::info[Learn more]
+The numbers the report draws on are also readable from the API in **[Software funnel](/docs/funnel)**. Which key can do what is in **[Scopes](/docs/scopes)**.
+:::

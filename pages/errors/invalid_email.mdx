@@ -1,0 +1,29 @@
+---
+title: invalid_email
+description: "422 — the morning report's email_to is not one email address."
+---
+
+**HTTP 422 · type `invalid_request_error`**
+
+`PATCH /v1/morning-report` was sent an `email_to` that is not a single email address. Nothing is changed.
+
+```json
+{
+  "error": {
+    "type": "invalid_request_error",
+    "code": "invalid_email",
+    "message": "email_to must be one email address.",
+    "doc_url": "https://trakyo.io/docs/errors/invalid_email",
+    "request_id": "req_1a2b3c4d5e6f",
+    "param": "email_to"
+  }
+}
+```
+
+## How to fix
+
+Send one address, such as `team@example.com`, with no list and no display name. To send the report to the account owner's login email, send `null` (or `""`) instead.
+
+:::info[Learn more]
+Set the report with **[Morning report](/docs/morning-report)**.
+:::

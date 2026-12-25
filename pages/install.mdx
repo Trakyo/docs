@@ -135,6 +135,11 @@ curl -s https://api.trakyo.io/v1/setup/checklist \
   "nudges": [
     { "key": "meta_capi" },
     { "key": "payments", "count": 6 }
+  ],
+  "tips": [
+    { "key": "payments", "count": 6, "path": "/integrations" },
+    { "key": "meta_capi", "path": "/meta-ads-tracking?tab=capi" },
+    { "key": "call_marks", "count": 6, "path": "/leads" }
   ]
 }
 ```
@@ -167,3 +172,20 @@ in the app. A nudge the customer chose not to see again is left out.
   is the bookings.
 
 A count stops at 2,000. New keys may be added over time: skip one you do not know.
+
+`tips` is the wider list the app's partner shows now: what to do next, best money first, ranked
+from what the account set up and uses. Steps still open in `items` are not repeated, and tips the
+customer chose not to see again are left out. `path` is the app page that does it.
+
+- `payments`: calls are booked but no sales are seen: connect a payment tool.
+- `meta_capi`: Meta Ads is connected, but Meta is not told who bought.
+- `call_marks`: calls were booked and none was marked as showed or qualified lately.
+- `meta_ads`: the account runs Meta ads, and Meta Ads is not connected.
+- `hot_leads`: people signed up and no hot-lead alert is on.
+- `custom_tracking`: the account posts somewhere only a custom source tracks (TikTok, X, organic
+  LinkedIn, a podcast, email), and none of those links got a click in 30 days.
+- `team`: many calls are booked and nobody else is on the account.
+- `ai`: no AI assistant is connected through the Trakyo connector.
+
+`count` is the bookings for `payments`, `call_marks` and `team`, and the sign-ups for `hot_leads`,
+in the last 30 days. New keys may be added over time: show an unknown one by its `path`, or skip it.

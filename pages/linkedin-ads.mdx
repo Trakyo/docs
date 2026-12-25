@@ -19,7 +19,7 @@ Connect LinkedIn in the app under **Integrations → LinkedIn Ads → Connect**.
 Add one tracking parameter in LinkedIn Campaign Manager, under your ad account's tracking parameters:
 
 - Name: `t_li_ad`
-- Value: **Dynamic**, then **Ad ID**
+- Value: `{{AD_ID}}`, in capitals between double curly brackets, as LinkedIn writes its dynamic values. If Campaign Manager offers a list instead, pick **Dynamic**, then **Ad ID**.
 
 LinkedIn then puts the ad's id on every click. Trakyo's script reads it from the landing page's address and credits the visit, and the lead, call or sale that follows, to that ad. Clicks that land before Trakyo has synced the ad are credited after the next nightly sync.
 

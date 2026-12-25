@@ -1,0 +1,29 @@
+---
+title: slack_not_connected
+description: "422 — the morning report is set to Slack but no Slack webhook is saved."
+---
+
+**HTTP 422 · type `invalid_request_error`**
+
+`PATCH /v1/morning-report` set `channel` to `slack`, and no Slack webhook is saved for the account. Nothing is changed.
+
+```json
+{
+  "error": {
+    "type": "invalid_request_error",
+    "code": "slack_not_connected",
+    "message": "Connect Slack first: send slack_webhook_url with this request.",
+    "doc_url": "https://trakyo.io/docs/errors/slack_not_connected",
+    "request_id": "req_1a2b3c4d5e6f",
+    "param": "channel"
+  }
+}
+```
+
+## How to fix
+
+Send `slack_webhook_url` in the same request as `"channel": "slack"`, or send `"channel": "email"` instead. A `GET` shows whether a webhook is already saved in `slack_connected`.
+
+:::info[Learn more]
+Set the report with **[Morning report](/docs/morning-report)**.
+:::

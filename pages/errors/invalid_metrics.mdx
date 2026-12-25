@@ -1,0 +1,29 @@
+---
+title: invalid_metrics
+description: "422 — the morning report's metrics list is not 1 to 6 of the six numbers."
+---
+
+**HTTP 422 · type `invalid_request_error`**
+
+`PATCH /v1/morning-report` was sent a `metrics` list the report cannot carry. It must hold 1 to 6 of these names, each once: `visitors`, `signups`, `trials`, `paying`, `revenue`, `best_source`. Nothing is changed.
+
+```json
+{
+  "error": {
+    "type": "invalid_request_error",
+    "code": "invalid_metrics",
+    "message": "Choose 1 to 6 of the morning report numbers, each once.",
+    "doc_url": "https://trakyo.io/docs/errors/invalid_metrics",
+    "request_id": "req_1a2b3c4d5e6f",
+    "param": "metrics"
+  }
+}
+```
+
+## How to fix
+
+Send the full list you want, with no name repeated and no name outside the six. An empty list is refused, so to stop the report, set `"enabled": false` instead.
+
+:::info[Learn more]
+The names and their order are in **[Morning report](/docs/morning-report)**.
+:::

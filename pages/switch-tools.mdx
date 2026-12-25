@@ -1,13 +1,13 @@
 ---
 title: Move in from another tool
-description: Bring your people, sales and tracked links over from Cometly, Hyros or Wicked Reports.
+description: Bring your people and tracked links over from Cometly, Hyros or Wicked Reports.
 ---
 
-If you are moving to Trakyo from **Cometly**, **Hyros** or **Wicked Reports**, Trakyo can read your account there with your API key for that tool and bring it over: the people, each with the first touch the tool recorded, their sales, and a Trakyo link for each place you sent people with the old tool. In the app, Traky asks the same questions at **[app.trakyo.io/switch](https://app.trakyo.io/switch)**.
+If you are moving to Trakyo from **Cometly**, **Hyros** or **Wicked Reports**, Trakyo can read your account there with your API key for that tool and bring it over: the people, each with the first touch the tool recorded, and a Trakyo link for each place you sent people with the old tool. Sales are not brought over yet. In the app, Traky asks the same questions at **[app.trakyo.io/switch](https://app.trakyo.io/switch)**.
 
 | What | Endpoint | Scopes |
 |---|---|---|
-| Every step | `POST /v1/switch-tools` | `leads:write`, `transactions:write`, `links:write` |
+| Every step | `POST /v1/switch-tools` | `leads:write`, `links:write` |
 
 Your key for the other tool is used for the request it comes with and is never stored. Each step reads the tool again.
 
@@ -17,9 +17,8 @@ Send one step at a time, in this order:
 
 1. `scan`: what the tool holds. Nothing is written.
 2. `import`: the people, as one lead import. Each person's first touch is credited to a content item named after the platform and campaign the tool recorded. Undo it in Trakyo under **Import data**.
-3. `status`: call until `import.status` is `completed`.
-4. `sales`: each sale as a purchase, keyed `<tool>:<order id>`, so calling it again records nothing twice. Call again while `sales.left` is above 0. Refunded sales are left out.
-5. `links`: a Trakyo link for each place you sent people with the tool, at most 50, most used first.
+3. `status`: follow the import until `import.status` is `completed`.
+4. `links`: a Trakyo link for each place you sent people with the tool, at most 50, most used first.
 
 ```bash
 curl -X POST "https://api.trakyo.io/v1/switch-tools" \
@@ -37,13 +36,10 @@ curl -X POST "https://api.trakyo.io/v1/switch-tools" \
   "reason": null,
   "scan": {
     "leads": 4212,
-    "sales": 1090,
-    "revenue": [{ "currency": "USD", "amount": "186400.00" }],
     "links": 37,
     "truncated": false
   },
   "import": null,
-  "sales": null,
   "links": null
 }
 ```
@@ -61,9 +57,9 @@ A step the other tool or Trakyo refuses answers `200` with `ok: false` and a `re
 | `rate_limited` | The tool asked to slow down. Try again in a minute. |
 | `unavailable` | The tool could not be reached. Try again later. |
 | `busy` | Another import is running for the account. Wait for it. |
-| `not_finished` | `sales` waits for the import: call `status` until it is `completed`. |
 | `nothing_found` | The tool has no people Trakyo can import (none with an email or phone). |
 | `read_only` | A demo account cannot import. |
+| `not_enabled` | Moving in is not open to this account yet. |
 
 One import takes at most 10,000 people; when the tool holds more, `truncated` is `true` and the newest are brought.
 

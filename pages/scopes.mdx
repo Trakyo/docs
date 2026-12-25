@@ -22,7 +22,7 @@ Grant the minimum set your integration needs — read scopes for dashboards, wri
 | `transactions:read` | `GET /v1/transactions`, `GET /v1/transactions/{id}` |
 | `transactions:write` | `POST /v1/transactions`, `PATCH`/`DELETE /v1/transactions/{id}` |
 | `conversions:read` / `conversions:write` | Server-side [conversions](/docs/conversions) |
-| `automations:read` / `automations:write` | `GET` and `PATCH /v1/morning-report`, and the MCP tools `get_morning_report` and `set_morning_report` ([morning report](/docs/morning-report)) |
+| `automations:read` / `automations:write` | `GET` and `PATCH /v1/morning-report`, and the MCP tools `get_morning_report` and `set_morning_report` ([morning report](/docs/morning-report)). Turning the report on or setting where it goes also needs `metrics:read`. |
 | `agency:read` | `GET /v1/accounts`, and the `X-Trakyo-Account` header on any `GET` — read your [agency's client accounts](/docs/agency). Mintable only by an account that has clients. |
 
 ## Two quirks worth knowing

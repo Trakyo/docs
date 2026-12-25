@@ -37,6 +37,7 @@ curl -X POST "https://api.trakyo.io/v1/switch-tools" \
   "scan": {
     "leads": 4212,
     "links": 37,
+    "capped": false,
     "truncated": false
   },
   "import": null,
@@ -61,7 +62,7 @@ A step the other tool or Trakyo refuses answers `200` with `ok: false` and a `re
 | `read_only` | A demo account cannot import. |
 | `not_enabled` | Moving in is not open to this account yet. |
 
-One import takes at most 10,000 people; when the tool holds more, `truncated` is `true` and the newest are brought.
+One import takes at most 10,000 people: when the tool holds more, `capped` is `true` and 10,000 come over. When the read stops before the tool's end (its time ran out, or the tool slowed it down), `truncated` is `true` and what was read comes over.
 
 ---
 

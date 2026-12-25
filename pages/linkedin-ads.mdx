@@ -1,9 +1,9 @@
 ---
 title: LinkedIn Ads
-description: Read what you spent on LinkedIn ads, per campaign, ad set and ad, from the API or the MCP connector.
+description: Read what your LinkedIn ads cost and what they brought in, per campaign, ad set and ad, from the API or the MCP connector.
 ---
 
-Trakyo syncs the spend of your LinkedIn ad accounts every night: what each campaign, ad set and ad spent, with its impressions, clicks, cost per click and click-through rate. You can read the same numbers two ways:
+Trakyo syncs the spend of your LinkedIn ad accounts every night: what each campaign, ad set and ad spent, with its impressions, clicks, cost per click and click-through rate. It also credits each ad with the people it brought: opt-ins, booked calls, paying customers and cash. These are the numbers on the app's **LinkedIn Ads Tracking** page. You can read the same numbers two ways:
 
 | Way | For |
 |---|---|
@@ -13,6 +13,15 @@ Trakyo syncs the spend of your LinkedIn ad accounts every night: what each campa
 It needs an API key with the `metrics:read` [scope](/docs/scopes).
 
 Connect LinkedIn in the app under **Integrations → LinkedIn Ads → Connect**. Under **Manage**, choose which ad accounts sync. When you switch one on, Trakyo pulls its last 90 days.
+
+## Credit leads to your ads
+
+Add one tracking parameter in LinkedIn Campaign Manager, under your ad account's tracking parameters:
+
+- Name: `t_li_ad`
+- Value: **Dynamic**, then **Ad ID**
+
+LinkedIn then puts the ad's id on every click. Trakyo's script reads it from the landing page's address and credits the visit, and the lead, call or sale that follows, to that ad. Clicks that land before Trakyo has synced the ad are credited after the next nightly sync.
 
 ## Read it
 
@@ -37,7 +46,13 @@ curl "https://api.trakyo.io/v1/linkedin-ads?period=30d&level=campaign" \
       "impressions": 38210,
       "clicks": 287,
       "cost_per_click": "1.44",
-      "click_through_rate": 0.8
+      "click_through_rate": 0.8,
+      "leads": 21,
+      "booked_calls": 6,
+      "customers": 2,
+      "revenue": "3000.00",
+      "roas": 7.27,
+      "cost_per_lead": "19.64"
     }
   ],
   "has_more": false,
@@ -45,13 +60,20 @@ curl "https://api.trakyo.io/v1/linkedin-ads?period=30d&level=campaign" \
   "level": "campaign",
   "range": { "start": "2026-11-24", "end": "2026-12-23", "timezone": "UTC" },
   "currency": "USD",
+  "attribution": "first_touch",
   "total_count": 1,
   "totals": {
     "spend": "412.50",
     "impressions": 38210,
     "clicks": 287,
     "cost_per_click": "1.44",
-    "click_through_rate": 0.8
+    "click_through_rate": 0.8,
+    "leads": 21,
+    "booked_calls": 6,
+    "customers": 2,
+    "revenue": "3000.00",
+    "roas": 7.27,
+    "cost_per_lead": "19.64"
   },
   "refused_ad_account_ids": []
 }
@@ -61,6 +83,11 @@ curl "https://api.trakyo.io/v1/linkedin-ads?period=30d&level=campaign" \
 - `spend`: what LinkedIn charged in the range, in USD. `impressions` and `clicks` are the numbers LinkedIn reports.
 - `cost_per_click`: spend ÷ clicks. `null` when there are no clicks.
 - `click_through_rate`: clicks ÷ impressions, as a percentage. `null` under 5 impressions.
+- `leads`, `booked_calls`, `customers`: people who opted in, booked a call, or paid, credited to these ads. A refund does not count as a customer.
+- `revenue`: cash credited to these ads, in USD, net of refunds.
+- `roas`: revenue ÷ spend. `null` without spend.
+- `cost_per_lead`: spend ÷ leads. `null` without leads.
+- `attribution`: which touch got the credit, `first_touch` or `last_touch`.
 - `status`: LinkedIn's status for the ad set or ad. `null` on campaign rows.
 - `totals`: adds up every row the filters select, not only the rows on this page.
 - `refused_ad_account_ids`: ad accounts that are switched on, but whose spend LinkedIn will not show. Their spend is missing from the rows. It is `[]` when there are none, and `null` when Trakyo could not check this time. Someone who can see that ad account needs to reconnect LinkedIn in the app.
@@ -69,14 +96,15 @@ curl "https://api.trakyo.io/v1/linkedin-ads?period=30d&level=campaign" \
 
 - `campaign_id` shows only one campaign's ad sets or ads. `ad_set_id` shows only one ad set's ads, and works at `ad_set` and `ad` levels. Use the `id` from a row.
 - `period` is `24h`, `7d`, `30d` (the default) or `90d`. Or give `start` and `end`, and `timezone` (IANA, default `UTC`), as on the other analytics endpoints.
+- `attribution` is `first_touch` (the default) or `last_touch`: credit the first LinkedIn ad that brought the person, or the last.
 - `limit` (1 to 200, default 50) and `offset` page through the rows. Rows are ordered by spend, highest first.
 
 An agency key reads a client's numbers with the `X-Trakyo-Account` header, as with the other endpoints. See [Agency client access](/docs/agency).
 
 ## Ask an AI assistant
 
-The MCP tool `get_linkedin_ads` takes the same filters. Ask in plain words, for example "Which LinkedIn campaign costs the most per click this month?"
+The MCP tool `get_linkedin_ads` takes the same filters. Ask in plain words, for example "Which LinkedIn campaign brought the most customers this month?"
 
 ## What it does not show yet
 
-LinkedIn ads do not get credit for opt-ins, bookings or sales yet, so there is no ROAS for them. For leads and revenue by channel, use the sources reads (`GET /v1/sources`).
+Leads from LinkedIn Lead Gen Forms are not credited to their ad yet, and Trakyo does not send conversions back to LinkedIn yet.

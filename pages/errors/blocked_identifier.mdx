@@ -1,0 +1,28 @@
+---
+title: blocked_identifier
+description: "422 — the id sent is a placeholder that cannot identify a person."
+---
+
+**HTTP 422 · type `invalid_request_error`**
+
+The `external_id` you sent is a placeholder value (`0`, `guest`, `undefined`, `null`, `[object Object]`, …), and nothing else in the request identifies a person. Stored, it would merge every user who shares it into one lead, so Trakyo refuses it and writes nothing.
+
+Returned by `POST /v1/identify` (`param: "external_id"`) and by `POST /v1/conversions` when `identity.external_id` is a placeholder and no other identifier was sent (`param: "identity.external_id"`).
+
+```json
+{
+  "error": {
+    "type": "invalid_request_error",
+    "code": "blocked_identifier",
+    "message": "external_id is a placeholder value and cannot identify a person. Send your app's real, stable user id.",
+    "doc_url": "https://trakyo.io/docs/errors/blocked_identifier",
+    "request_id": "req_1a2b3c4d5e6f",
+    "param": "external_id"
+  }
+}
+```
+
+## How to fix it
+
+- Send your app's real user id: stable for the life of the account, and never shared by two people.
+- On a conversion, also send the buyer's `trakyo_id`, email or phone.

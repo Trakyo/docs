@@ -96,6 +96,8 @@ const apiNavigation = (overviewPath: string, withReference: boolean): Navigation
       "errors/unknown_conversion",
       "errors/reversal_exceeds_original",
       "errors/currency_mismatch",
+      "errors/blocked_identifier",
+      "errors/identity_conflict",
       "errors/youtube_read_only",
       "errors/payload_too_large",
       "errors/rate_limit_exceeded",

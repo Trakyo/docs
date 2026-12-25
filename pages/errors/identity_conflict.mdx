@@ -5,8 +5,9 @@ description: "409: the external_id already names a different person, so Trakyo w
 
 **HTTP 409 · type `invalid_request_error`**
 
-The app user id you sent already names one lead, and the other identifiers in the same request (`trakyo_id`, `click_id`, email, phone) point to a different lead. Trakyo does not merge two leads on its own in these cases:
+The app user id you sent and the other identifiers in the same request (`trakyo_id`, `click_id`, email, phone) point to different people. Trakyo does not link or merge on its own in these cases:
 
+- the person those identifiers find already has a different app user id
 - both leads hold an email, and no email is shared between them
 - a person has recorded that the two must not be merged
 - the merge would join more people than is safe

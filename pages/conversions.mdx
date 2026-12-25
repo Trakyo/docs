@@ -1,24 +1,15 @@
 ---
 title: Tracking conversions
-description: Report purchases, signups, bookings and attendance from your backend — attributed to the click that earned them.
+description: Report purchases, signups, bookings, trials, payments and cancellations from your backend, attributed to the click that earned them.
 ---
 
-`POST /v1/conversions` records a conversion that happened **on your server** — a
-purchase, a signup, a booking, or someone attending your webinar — and attributes
-it to the visitor Trakyo already tracked. It is the server-side counterpart to the browser pixel: use it
-when the outcome is known to your backend (a payment processor webhook, a CRM
-marking a deal won) rather than to a page in the visitor's browser.
+`POST /v1/conversions` records a conversion that happened **on your server**: a purchase, a signup, a booking, a webinar attended, a trial started, a customer activated, a payment, or a cancellation. It attributes the conversion to the visitor Trakyo already tracked. It is the server-side counterpart to the browser pixel. Use it when your backend knows the outcome (a payment webhook, a CRM marking a deal won, a billing system reporting a renewal) rather than a page in the visitor's browser.
 
-It is the only API path that accepts a **visitor or click identifier**, so it
-closes the gap the other write endpoints leave: `POST /v1/transactions` needs an existing
-`lead_id`, and `POST /v1/leads` has no way to pass a click. Requires the
-`conversions:write` [scope](/docs/scopes).
+It is the only API path that accepts a **visitor or click identifier**. `POST /v1/transactions` needs an existing `lead_id`, and `POST /v1/leads` has no way to pass a click. It needs an API key with the `conversions:write` **[scope](/docs/scopes)**.
 
-:::tip{title="Read the identity section first"}
+:::tip[Read the identity section first]
 
-Passing `identity.trakyo_id` is what makes a conversion attributable. An
-integration that sends only an email validates, returns `201`, and reports
-**100% of its revenue under "Other"**. See [Identity](#identity).
+Passing `identity.trakyo_id` is what makes a conversion attributable. An integration that sends only an email returns `201` and reports **100% of its revenue under "Other"**. See **[Identity](#identity)**.
 
 :::
 
@@ -58,67 +49,50 @@ curl "https://api.trakyo.io/v1/conversions" \
   "amount_usd": "997.00",
   "amount_reversed": "0.00",
   "fully_reversed": false,
+  "reason": null,
   "occurred_at": "2026-08-18T12:04:11Z",
   "created_at": "2026-08-18T12:04:12Z",
   "attribution": {
     "status": "attributed",
     "reason": null,
     "content_item_id": "ci_a3f1c8d2-..."
-  }
+  },
+  "identity": null
 }
 ```
 
+`identity` is set only when you send `identity.external_id`. See **[Your app's user id](#your-apps-user-id)**.
+
 ## Identity
 
-**Send `trakyo_id`, not just the email.** This is the single most important
-field on the endpoint and the easiest to get wrong.
+**Send `trakyo_id`, not just the email.** This is the most important field on the endpoint and the easiest to get wrong.
 
-Provide **at least one** of these four match keys; Trakyo merges them
-into a single lead, matching in the order **email → phone → fingerprint →
-click**:
+Send **at least one** of these five identifiers. Trakyo merges them into one lead, matching in the order **email → app user id → phone → fingerprint → click**:
 
 | Field | Match key? | Carries attribution? |
 | -- | -- | -- |
-| `identity.trakyo_id` | yes | **YES** — the `trakyo_id` cookie / `window.trakyo_id` |
-| `identity.click_id` | yes | **YES** — the click id (`tclid`) minted at redirect |
+| `identity.trakyo_id` | yes | **YES**: the `trakyo_id` cookie, or `window.trakyo_id` |
+| `identity.click_id` | yes | **YES**: the click id (`tclid`) minted at redirect |
 | `identity.email` | yes (highest precedence) | only if already a known lead |
-| `identity.phone` | yes — **E.164 only** (`+14155550123`) | only if already a known lead |
+| `identity.phone` | yes, **E.164 only** (`+14155550123`) | only if already a known lead |
+| `identity.external_id` | yes: your app's user id | only if it was linked to a visitor earlier |
 | `identity.name` | no | no |
-| `identity.external_id` | **no** — your CRM id, stored for reference | no |
 
-Those last two columns are the whole story. **Matching and attribution are two
-different jobs**, and only `trakyo_id` / `click_id` do the second one.
+**Matching and attribution are two different jobs.** A match key answers "which person is this?". An attribution key answers "which video, ad or link earned this?". Only `trakyo_id` and `click_id` answer the second question on their own, because only they were present while the person was browsing. `identity.external_id` answers it once it was linked to a visitor, which is covered below.
 
-- A **match key** answers *"which person is this?"*. Email wins that contest.
-- An **attribution key** answers *"which video, ad, or link earned this?"*.
-  Only `trakyo_id` and `click_id` can, because only they were present while the
-  person was browsing.
+`trakyo_id` is the **visitor** id, a first-party cookie set on every page by `trakyo.js`. `click_id` is the **click** id, minted only when someone goes through a Trakyo short link. Most sites have a `trakyo_id` for every visitor and a `click_id` for a small fraction. Reach for `trakyo_id` first.
 
-The two are **not the same kind of thing**, and it matters when you go looking
-for them: `trakyo_id` is the **visitor** id, a first-party cookie set on every
-page by `trakyo.js`. `click_id` (`tclid`) is the **click** id, minted only when
-someone goes through a Trakyo short link. Most sites have a `trakyo_id` for every
-visitor and a `click_id` for a small fraction of them, so `trakyo_id` is the one
-to reach for first.
+:::warning[Email-only conversions land under Other]
 
-:::warning{title="Email-only conversions land under Other"}
+If the buyer's email first reaches your backend **at checkout**, it matches nothing in Trakyo, because the earlier visits were anonymous. The conversion opens a brand-new lead with no click history. Its revenue is reported under **Other** in your dashboard, content leaderboard and source breakdown.
 
-If the buyer's email first reaches your backend **at checkout**, it matches
-nothing in Trakyo — the visits that preceded it were anonymous. The conversion
-opens a **brand-new lead with no click history**, so there is no touch to
-inherit and its revenue is reported under **Other** in your dashboard, content
-leaderboard, and source breakdown.
-
-The request still returns `201`. Nothing in the response says the conversion was
-unattributed. If your Other bucket is swallowing everything, this is almost
-always why.
+The request still returns `201`. If your Other bucket is swallowing everything, this is almost always why.
 
 :::
 
 ### The response tells you which case you are in
 
-Every conversion comes back with an `attribution` block, so you never have to
-infer this from the dashboard days later:
+Every conversion comes back with an `attribution` block, so you do not have to infer this from the dashboard days later:
 
 ```json
 "attribution": {
@@ -128,40 +102,23 @@ infer this from the dashboard days later:
 }
 ```
 
-`status` is read from the stored conversion, so it is exact. When it is
-`unattributed`, `reason` tells you **whose problem it is** — the three causes do
-not share a fix:
+When `status` is `unattributed`, `reason` tells you whose problem it is. The three causes do not share a fix:
 
 | `reason` | What happened | What to do |
 | -- | -- | -- |
-| `no_attribution_identifier` | You sent neither `trakyo_id` nor `click_id`. | Capture one and send it. |
-| `visitor_not_recognised` | You sent one, but it matched a visitor with no browsing history — so it is stale, blank, or from a different site. | Check where you read it. |
-| `no_tracked_touch` | The visitor **is** known and has browsing, but never arrived through a tracked link. | Nothing — this is not an integration bug. Route more traffic through tracked links. |
+| `no_attribution_identifier` | You sent no `trakyo_id` or `click_id`, and no linked app user id. | Capture one and send it. |
+| `visitor_not_recognised` | You sent one, but it matched a visitor with no browsing history. It is stale, blank, or from a different site. | Check where you read it. |
+| `no_tracked_touch` | The visitor is known and has browsing, but never arrived through a tracked link. | Nothing. This is not an integration bug. Route more traffic through tracked links. |
 
-When `status` is `attributed`, `reason` is `null` and `content_item_id` is the
-`ci_…` of the first-touch content credited.
+When `status` is `attributed`, `reason` is `null` and `content_item_id` is the `ci_…` of the first-touch content credited.
 
-Batch items carry the same block, so a 1000-item POST can be scanned for
-`"status": "unattributed"` on the very first call.
+Batch items carry the same block, so you can scan a 1000-item request for `"status": "unattributed"` on the first call.
 
 :::note
 
-On an idempotent replay the block describes the **stored** conversion. `reason`
-is evaluated against the identity you sent on the replay — a retry re-sends the
-same body, so in practice the two agree.
+On an idempotent replay the block describes the **stored** conversion. `reason` is evaluated against the identity you sent on the replay. A retry re-sends the same body, so the two agree.
 
 :::
-
-### Do not confuse the two `external_id` fields
-
-They are unrelated, and the names are close enough to cost you a whole
-integration:
-
-- `event.external_id` — **required**. Your order/invoice id. Dedupe + reversal
-  handle — covered in its own section below.
-- `identity.external_id` — **optional, inert**. Your CRM's customer id, stored
-  on the event for your reference. It is **not** a match key and **not** an
-  attribution key. Sending it does not identify the visitor.
 
 ### Getting `trakyo_id` to your backend
 
@@ -174,58 +131,98 @@ document.cookie                        // trakyo_id=...  (apex-scoped, so it
 localStorage.getItem("trakyo_id")       // fallback if the cookie is cleared
 ```
 
-The hand-off is three steps:
+The hand-off has three steps:
 
-1. **Capture** it in the browser at signup or checkout — a hidden form field, or
-   read `window.trakyo_id` in your submit handler.
-2. **Persist** it on the user/order row, so a payment webhook firing minutes or
-   days later can still find it.
+1. **Capture** it in the browser at signup or checkout, as a hidden form field, or by reading `window.trakyo_id` in your submit handler.
+2. **Persist** it on the user or order row, so a payment webhook that fires minutes or days later can still find it.
 3. **Send** it as `identity.trakyo_id` on every conversion for that user.
 
-If your traffic arrives through Trakyo short links you can use
-`identity.click_id` instead — read the `trakyo_click_id` cookie, or the
-`?tclid=` parameter on the landing URL. Note that `trakyo_click_id` is
-**host-scoped**, unlike `trakyo_id`, so read it on the same hostname that landed
-the click.
+If your traffic arrives through Trakyo short links, use `identity.click_id` instead. Read the `trakyo_click_id` cookie, or the `?tclid=` parameter on the landing URL. `trakyo_click_id` is **host-scoped**, unlike `trakyo_id`, so read it on the hostname that landed the click.
 
-Send an identifier **and** the email together whenever you have both: the email
-merges this conversion with the rest of the person's history, and the
-`trakyo_id` / `click_id` supplies the attribution.
+Send an identifier **and** the email together whenever you have both. The email merges this conversion with the rest of the person's history, and the `trakyo_id` or `click_id` supplies the attribution.
 
-## The four kinds
+### Your app's user id
 
-| `kind` | Carries a value? | Use it for |
+`identity.external_id` is your app's user id for this person: your users table's key, or a PostHog `distinct_id`. It is a match key, and it is what lets billing webhooks report renewals and churn without a cookie.
+
+Once that id has been linked to a visitor, a conversion that carries only `identity.external_id` attributes to that visitor's content. The link is made in one of two ways:
+
+- by **[`POST /v1/identify`](/docs/identify)** at signup, or
+- by an earlier conversion that carried `trakyo_id` and `identity.external_id` together.
+
+An id nobody linked attributes nothing. Its conversion is still recorded and counted, and sits under **Other**.
+
+Rules for the id:
+
+- Stable for one person, for the life of the account. Never a team, a workspace, or an email that might change.
+- Never a placeholder such as `0`, `guest` or `undefined`. Those are refused with **[`422 blocked_identifier`](/docs/errors/blocked_identifier)** when they are the only identifier. When you also send `trakyo_id`, `click_id`, `email` or `phone`, the conversion is recorded and the placeholder is stored but not matched.
+- If the id already names a person whose other identifiers do not match (a changed email, or another app user who signed in on the same browser), the conversion is recorded on the id's person. Nothing is merged, and `identity.result` is `kept`.
+
+The `identity` block in the response says how the id was resolved:
+
+| `identity.result` | What happened |
+| -- | -- |
+| `created` | No lead knew this id or your other identifiers, so a new lead was opened on it. |
+| `linked` | The id was attached to the lead your other identifiers resolved to. |
+| `existing` | The id already named this lead. |
+| `merged` | The id named one lead and your other identifiers another. They are now one lead. `merged_lead_id` names the one folded in. |
+| `kept` | The id names a different person from your other identifiers. The conversion is recorded on the id's lead, and nothing is merged. |
+
+Recording a conversion never returns `409`. When the id belongs to another person, the conversion is kept on its lead. Only **[`POST /v1/identify`](/docs/identify)** refuses with **[`identity_conflict`](/docs/errors/identity_conflict)**.
+
+Do not confuse `identity.external_id` with `event.external_id`. The first is your user. The second is your id for this event, and it is required.
+
+## The kinds
+
+| `kind` | Carries revenue? | Use it for |
 | -- | -- | -- |
-| `purchase` | **yes** — `value` (decimal string, > 0) or a `conversion_id` | A sale. |
+| `purchase` | **yes**: `value` (decimal string, > 0) or a `conversion_id` | A one-off sale. |
+| `paid` | **yes**: the same as `purchase` | A paid invoice or a renewal. An upgrade is a `paid` for the extra amount. See **[Paid](#paid-invoices-and-renewals)**. |
 | `signup` | no | A free registration. |
 | `booking` | no | A booked call or meeting. |
-| `attendance` | no | A webinar or event the person attended, live or on replay. See [Attendance](#attendance). |
+| `attendance` | no | A webinar or event the person attended, live or on replay. See **[Attendance](#attendance)**. |
+| `trial_started` | no | A free trial begins. |
+| `activated` | no | The customer reaches the point you define as activation. |
+| `churned` | no | The customer cancels. Send the reason in `reason`. |
+
+A stage (`trial_started`, `activated`, `churned`) never carries revenue. A `value` sent on one is ignored.
 
 ### Name your conversions
 
-`event.name` is an optional human label — `"Masterclass signup"`, `"Annual
-plan"` — and it is worth sending. For a `signup` it becomes the **form name** in
-your dashboard, so your Opt-ins breakdown splits by flow instead of collapsing
-every API signup into one row. Omit it and signups are all labelled `API Signup`.
+`event.name` is an optional label, such as `"Masterclass signup"` or `"Annual plan"`. It is worth sending. For a `signup` it becomes the **form name** in your dashboard, so the opt-ins breakdown splits by flow. Omit it and signups are labelled `API Signup`.
 
 ```json
 "event": { "kind": "signup", "external_id": "reg_5521", "name": "Masterclass signup" }
 ```
 
-It is stored on every kind, and truncated at 255 characters rather than
-rejected.
+It is stored on every kind and truncated at 255 characters rather than rejected.
 
-`value` is a **decimal string** (`"997.00"`), never a JSON number — see
-[Money format](/docs/money). `currency` defaults to `USD` and must be one Trakyo
-supports; crypto is rejected with [`unsupported_currency`](/docs/errors/unsupported_currency)
-(convert to your settlement currency first). Instead of an inline `value` you can
-pass a `conversion_id` for a saved Custom Conversion and let Trakyo resolve the
-price.
+`value` is a **decimal string** (`"997.00"`), never a JSON number. See **[Money format](/docs/money)**. `currency` defaults to `USD` and must be one Trakyo supports. Crypto is rejected with **[`unsupported_currency`](/docs/errors/unsupported_currency)**. Instead of an inline `value`, you can pass a `conversion_id` for a saved Custom Conversion and let Trakyo resolve the price.
+
+## Paid invoices and renewals
+
+`paid` is revenue. Send one `paid` for **each payment**, with that payment's own invoice id as `event.external_id`.
+
+:::warning[Do not send the subscription id]
+
+A renewal that reuses the subscription id as `external_id` is treated as a repeat of the first payment. It returns the first conversion with `200`, and the renewal is not recorded.
+
+:::
+
+To report a plan change, send a `paid` for the extra amount, with its own invoice id.
+
+For the lifecycle around a subscription, send the stages with the subscription id, plus the reason on a cancellation:
+
+```json
+{
+  "identity": { "external_id": "usr_48213" },
+  "event": { "kind": "churned", "external_id": "sub_9012", "reason": "too expensive" }
+}
+```
 
 ## Attendance
 
-Send `attendance` when someone who registered actually showed up: a live webinar
-session, or its replay.
+Send `attendance` when someone who registered actually showed up: a live webinar session, or its replay.
 
 ```json
 {
@@ -243,93 +240,55 @@ session, or its replay.
 }
 ```
 
-It shows on the lead's journey as **Attended**, with the `name` you sent, next to
-the registration and everything else that person did. Four things set it apart
-from the other kinds:
+It shows on the lead's journey as **Attended**, with the `name` you sent, next to the registration and everything else that person did. Four things set it apart:
 
-- **It is not counted as an opt-in, a booking or a sale.** The registration was
-  the opt-in. Your dashboard totals and opt-in rate do not change.
-- **Send the same identity as the registration.** The same `trakyo_id` and email
-  put the attendance on the same lead as the signup.
-- **One event per person per session.** An event cannot be changed after it is
-  recorded, so put the session in the `external_id` (`reg_5521:live:sess_7`), and
-  send a replay as its own event (`reg_5521:replay:sess_7`). Put watch time and
-  join and leave times in `metadata`.
+- **It is not counted as an opt-in, a booking or a sale.** The registration was the opt-in. Your totals and opt-in rate do not change.
+- **Send the same identity as the registration.** The same `trakyo_id` and email put the attendance on the same lead as the signup.
+- **One event per person per session.** An event cannot be changed after it is recorded, so put the session in the `external_id` (`reg_5521:live:sess_7`). Send a replay as its own event (`reg_5521:replay:sess_7`). Put watch time and join and leave times in `metadata`.
 - **Do not send no-shows.** A no-show is a signup with no attendance event.
 
-An attendance event has no value and cannot be reversed. It is not sent to Meta
-unless you choose it as a conversion event yourself.
+An attendance event has no value and cannot be reversed. It is not sent to Meta unless you choose it as a conversion event yourself.
 
-## external_id is required — it is your dedupe and reversal handle
+## external_id is required: it is your dedupe and reversal handle
 
-Every conversion needs `event.external_id` (your order or invoice id). It does
-two jobs:
+Every conversion needs `event.external_id`, your order, invoice or event id. It does two jobs:
 
-- **Dedupe.** A second conversion with the same `external_id` returns the first,
-  with HTTP `200` and `Idempotent-Replayed: true` instead of `201` — so two
-  processors reporting the same order, or a retry, never double-count. This holds
-  across `purchase`, `signup` and `booking` together for one account. `attendance`
-  events are deduplicated among themselves only, so an attendance event may reuse
-  the `external_id` of the signup it follows, and both are recorded. It covers conversions sent to this
-  endpoint only — see [Sales a direct integration already records](#sales-a-direct-integration-already-records).
+- **Dedupe.** A second conversion with the same `external_id` returns the first, with HTTP `200` and `Idempotent-Replayed: true` instead of `201`. So two processors reporting the same order, or a retry, never double-count. The rules depend on the kind:
+  - `purchase`, `paid`, `signup` and `booking` share one `external_id` namespace per account.
+  - `trial_started`, `activated` and `churned` are deduplicated per person **and** per kind. So one subscription id can be sent as all three.
+  - `attendance` is deduplicated among `attendance` events only. An attendance event may reuse the `external_id` of the signup it follows, and both are recorded.
+  
+  This covers conversions sent to this endpoint only. See **[Sales a direct integration already records](#sales-a-direct-integration-already-records)**.
 - **Reversal handle.** Refunds reference the original by its `external_id`.
 
-This is independent of the `Idempotency-Key` header, which protects against
-retries of the *same HTTP request*; `external_id` is the business key for the
-*conversion itself*. Send both.
+This is independent of the `Idempotency-Key` header, which protects against retries of the *same HTTP request*. `external_id` is the business key for the *conversion itself*. Send both.
 
 ## Sales a direct integration already records
 
-`external_id` dedupes conversions sent **to this endpoint**. It does not reach
-the sales Trakyo records on its own through a direct integration — Commas,
-Stripe, Whop, Kajabi, Teachable. If one of those is connected, a sale it
-records and that you also send here is stored twice and counted twice.
+`external_id` dedupes conversions sent **to this endpoint**. It does not reach the sales Trakyo records on its own through a direct integration, such as Commas, Stripe, Whop, Kajabi or Teachable. If one of those is connected, a sale it records that you also send here is stored twice and counted twice.
 
-So: if your account is connected to Commas under **Integrations → Commas**,
-do not also send your Commas sales here. Send them here only if you have not
-connected Commas directly. The Commas setup window warns you when
-Commas-labelled sales arrived through the API or a custom webhook in the last
-30 days, with how many and the date of the latest.
+If your account is connected to Commas under **Integrations → Commas**, do not also send your Commas sales here. Send them here only if you have not connected Commas directly. The Commas setup window warns you when Commas-labelled sales arrived through the API or a custom webhook in the last 30 days.
 
-`payment_processor` is shown in the app as the payment type: a sale sent with
-`"payment_processor": "commas"` appears as **Commas (API)**, `"stripe"` as
-**Stripe (API)**. Without it, the sale appears as **API**.
+`payment_processor` is shown in the app as the payment type. A sale sent with `"payment_processor": "commas"` appears as **Commas (API)**, and `"stripe"` as **Stripe (API)**. Without it, the sale appears as **API**.
 
 ## occurred_at must be recent
 
-`occurred_at` (when the conversion really happened) must be within the **last 30
-days** and not in the future, else [`occurred_at_out_of_window`](/docs/errors/occurred_at_out_of_window).
-Omit it to default to now. Backfilling older history needs a dedicated import
-path — it is deliberately not this endpoint. `occurred_at` is the settlement
-time; `created_at` is when Trakyo recorded it, and the two are stored separately.
+`occurred_at` (when the conversion really happened) must be within the **last 30 days** and not in the future, else **[`occurred_at_out_of_window`](/docs/errors/occurred_at_out_of_window)**. Omit it to default to now. Backfilling older history needs a dedicated import path. `occurred_at` is the settlement time. `created_at` is when Trakyo recorded it, and the two are stored separately.
 
 ## What it unlocks
 
-Once a conversion lands **with `trakyo_id` or `click_id`**, its revenue is attributed to
-the ad, video, or link that earned the click — visible in your dashboard,
-content and source leaderboards, and Meta CAPI (a `purchase` maps to Meta's
-`Purchase`, `signup` to `CompleteRegistration`, `booking` to `Schedule`; an
-`attendance` is not sent by default). No extra wiring beyond passing
-`identity.trakyo_id`.
+Once a conversion lands **with `trakyo_id` or `click_id`**, its revenue is attributed to the ad, video or link that earned the click. You see it in your dashboard, the content and source leaderboards, and Meta CAPI. For Meta, `purchase` maps to `Purchase`, `signup` to `CompleteRegistration` and `booking` to `Schedule`. No extra wiring is needed beyond passing `identity.trakyo_id`.
 
-Without one, the conversion is still recorded, deduped, reversible and counted
-in your totals — it simply has no content to credit, so it sits in **Other**.
+Without one, the conversion is still recorded, deduped, reversible and counted in your totals. It has no content to credit, so it sits in **Other**.
 
-The `attribution` block on your very first call already tells you this. To check
-an integration that is already live, compare the **Other** row against your other
-channels:
+To check an integration that is already live, compare the **Other** row against your other channels:
 
 ```bash
 curl "https://api.trakyo.io/v1/sources?period=7d" \
   -H "Authorization: Bearer tky_live_..."
 ```
 
-If the `other` row holds effectively all of your conversions and revenue while
-`youtube` / `custom` / `meta_ad` sit near zero, you are almost certainly not
-sending `identity.trakyo_id` — go back to
-[Identity](#identity). Some **Other** is
-normal and unavoidable: genuinely direct traffic, and visitors who never passed
-through a tracked link.
+If the `other` row holds effectively all of your conversions and revenue while `youtube`, `custom` or `meta_ad` sit near zero, you are almost certainly not sending `identity.trakyo_id`. Go back to **[Identity](#identity)**. Some **Other** is normal: genuinely direct traffic, and visitors who never passed through a tracked link.
 
 ## Batches
 
@@ -342,28 +301,24 @@ curl "https://api.trakyo.io/v1/conversions/batch" \
   -d '{ "conversions": [ { "identity": {...}, "event": {...} }, ... ] }'
 ```
 
-Each item has the same shape as a single conversion. The response is `200` with
-a per-item `results` array — **partial success**, so one bad item never rejects
-the good ones:
+Each item has the same shape as a single conversion, and any kind. The response is `200` with a per-item `results` array. It is **partial success**, so one bad item never rejects the good ones:
 
 ```json
 {
   "object": "list",
   "results": [
-    { "index": 0, "status": "created",  "id": "cnv_...", "external_id": "ord_1" },
-    { "index": 1, "status": "replayed", "id": "cnv_...", "external_id": "ord_2" },
+    { "index": 0, "status": "created",  "id": "cnv_...", "external_id": "ord_1", "attribution": { "status": "attributed", "reason": null, "content_item_id": "ci_..." } },
+    { "index": 1, "status": "replayed", "id": "cnv_...", "external_id": "ord_2", "attribution": { "status": "unattributed", "reason": "no_attribution_identifier", "content_item_id": null } },
     { "index": 2, "status": "error", "error": { "code": "unsupported_currency", "message": "...", "param": "event.currency" } }
   ]
 }
 ```
 
-Per-item `external_id` dedupe still applies, so re-sending a batch is safe. An
-`Idempotency-Key` covers the whole batch as one unit; the body is capped at 1 MB.
+Per-item `external_id` dedupe still applies, so re-sending a batch is safe. An `Idempotency-Key` covers the whole batch as one unit. The body is capped at 1 MB.
 
 ## Refunds and chargebacks
 
-Reverse a conversion with `POST /v1/conversions/{external_id}/reversals`, where
-`{external_id}` is the **original** order id:
+Reverse a revenue conversion (`purchase` or `paid`) with `POST /v1/conversions/{external_id}/reversals`, where `{external_id}` is the **original** order or invoice id:
 
 ```bash
 curl "https://api.trakyo.io/v1/conversions/ord_8412/reversals" \
@@ -372,20 +327,19 @@ curl "https://api.trakyo.io/v1/conversions/ord_8412/reversals" \
   -d '{ "value": "997.00", "currency": "USD", "external_id": "re_9931", "reason": "requested_by_customer" }'
 ```
 
-A reversal is an **append-only counter-event** — a new negative-value row, never
-a mutation or delete, so your audit trail stays intact and revenue nets
-correctly. Key rules:
+A reversal is an **append-only counter-event**: a new negative-value row, never a mutation or delete. The audit trail stays intact and revenue nets correctly. Key rules:
 
-- `value` is the amount **taken back** (not the new total). **Partial reversals**
-  are allowed and repeatable until the original is fully reversed.
-- The body's `external_id` is the PSP **refund** id — distinct from the path's
-  order id — and dedupes the reversal itself.
-- `currency` must match the original, else [`currency_mismatch`](/docs/errors/currency_mismatch) (409).
-- Over-reversing returns [`reversal_exceeds_original`](/docs/errors/reversal_exceeds_original) (400); an unknown order returns [`unknown_conversion`](/docs/errors/unknown_conversion) (404). So does the `external_id` of an `attendance` event: only a purchase can be reversed.
+- `value` is the amount **taken back**, not the new total. **Partial reversals** are allowed and repeatable until the original is fully reversed.
+- The body's `external_id` is the PSP **refund** id, distinct from the path's order id. It dedupes the reversal itself.
+- `currency` must match the original, else **[`currency_mismatch`](/docs/errors/currency_mismatch)** (409).
+- Over-reversing returns **[`reversal_exceeds_original`](/docs/errors/reversal_exceeds_original)** (400). An unknown order returns **[`unknown_conversion`](/docs/errors/unknown_conversion)** (404). That includes the `external_id` of an `attendance` event, or of a stage: only a revenue conversion can be reversed.
 
-The reversal **inherits the original's exchange rate**, so a full refund of a
-non-USD sale nets to exactly `$0.00` USD. The response carries `amount_reversed`
-and `fully_reversed` so you always know how much of the original remains.
+The reversal **inherits the original's exchange rate**, so a full refund of a non-USD sale nets to exactly `$0.00` USD. The response carries `amount_reversed` and `fully_reversed`, so you always know how much of the original remains.
 
-A refund never fires a phantom event into your Meta ad optimisation — reversals
-are deliberately kept out of the Conversions API's outbound signal.
+A refund never fires a phantom event into your Meta ad optimisation. Reversals are kept out of the Conversions API's outbound signal.
+
+---
+
+:::info[Learn more]
+Attach the app user id to a visitor at signup with **[Identify app users](/docs/identify)**. For the software funnel these conversions feed, see **[Software funnel](/docs/funnel)**.
+:::

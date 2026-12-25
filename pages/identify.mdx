@@ -1,0 +1,82 @@
+---
+title: Identify app users
+description: Link your app's user id to the visitor who signed up, so renewals and churn from your billing attribute without a cookie.
+---
+
+`POST /v1/identify` links your app's user id (`external_id`) to the person behind a visitor id. Call it from your backend when a user signs up. After that, a conversion that carries only `identity.external_id` (a renewal from your billing system, a churn from your app) credits the content that brought the person in.
+
+It needs an API key with the `leads:write` **[scope](/docs/scopes)**.
+
+```bash
+curl "https://api.trakyo.io/v1/identify" \
+  -H "Authorization: Bearer tky_live_..." \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 3b9e0d21-..." \
+  -d '{
+    "external_id": "usr_48213",
+    "trakyo_id": "k3TqZ9bV1xLm7PwA",
+    "email": "new-user@example.com",
+    "name": "Sam Rivera",
+    "occurred_at": "2026-12-24T09:15:00Z"
+  }'
+```
+
+```json
+{
+  "object": "identity",
+  "lead_id": "lead_defc6c25-...",
+  "external_id": "usr_48213",
+  "result": "linked",
+  "merged_lead_id": null,
+  "attribution": {
+    "status": "attributed",
+    "reason": null,
+    "content_item_id": "ci_a3f1c8d2-..."
+  }
+}
+```
+
+## Send it at signup
+
+Capture `window.trakyo_id` in the browser when the user signs up, send it to your backend with the signup, and pass it here as `trakyo_id`. A `click_id` works the same way if your traffic arrives through Trakyo short links.
+
+- `external_id` is **required**. Use your app's user id for this person, such as your users table's key. It must be stable for that person and never shared between people (not a team or workspace id).
+- `trakyo_id` or `click_id` is what joins the user to the click. Without one, the id is stored, but the person has no click to credit.
+- `email`, `phone` and `name` are optional. An email or phone that already belongs to a lead merges with it.
+- `occurred_at` is when the user signed up. It must be within the last 30 days and not in the future. Leave it out to use now.
+
+Phone numbers must be in E.164 format, for example `+14155550123`.
+
+## Results
+
+The response `result` says what happened:
+
+| `result` | Status | What happened |
+| -- | -- | -- |
+| `created` | `201` | Nothing knew this person, so a new lead was opened on your id. |
+| `linked` | `201` | Your id was attached to the lead that your `trakyo_id`, `click_id`, email or phone resolved to. |
+| `merged` | `201` | Your id named one lead and your other identifiers named another. They are now one lead. The older lead's id survives, and `merged_lead_id` names the one folded in. |
+| `existing` | `200` | Your id already named this lead. Nothing was written, and the response carries `Idempotent-Replayed: true`. |
+
+The `attribution` block tells you on the first call whether the person has a click to credit. A conversion keyed on `external_id` alone will credit that content when `status` is `attributed`. When it is `unattributed`, `reason` is one of `no_attribution_identifier` (you sent no `trakyo_id` or `click_id`), `visitor_not_recognised` (the id has no browsing history) or `no_tracked_touch` (the visitor came without a tracked link).
+
+## Refusals
+
+- **[`422 blocked_identifier`](/docs/errors/blocked_identifier)**: `external_id` is a placeholder such as `0`, `guest` or `undefined`. Nothing is written. Send your real user id.
+- **[`409 identity_conflict`](/docs/errors/identity_conflict)**: your id already names a person with a different email, or the ids you sent point at people who must not be merged. Nothing is linked or merged. A person has to decide which lead is right, so review the two leads in the app.
+- `400 bad_request`: `external_id` is blank or longer than 255 characters, or a phone is not E.164.
+- `400 occurred_at_out_of_window`: `occurred_at` is older than 30 days or in the future.
+
+Send an `Idempotency-Key` header so a retry of the same request is safe.
+
+:::note[Keep one id per person]
+
+Do not reuse an `external_id` across people, and do not use a changing value such as an email. If you use separate environments, such as staging and production, use separate Trakyo accounts.
+
+:::
+
+---
+
+:::info[Learn more]
+Conversions that use the id, including renewals and churn, are in **[Tracking conversions](/docs/conversions)**.
+:::

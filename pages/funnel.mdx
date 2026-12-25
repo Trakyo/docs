@@ -1,0 +1,89 @@
+---
+title: Software funnel
+description: The sign-up, trial, activation, paid and cancellation counts for a software business, from GET /v1/funnel or the get_funnel MCP tool.
+---
+
+`GET /v1/funnel` returns the conversion funnel for a date range. For a software business it also returns a `product` block. It counts the people who signed up, started a trial, activated, paid for the first time and cancelled, using the conversions your backend sends to **[`POST /v1/conversions`](/docs/conversions)**. The MCP tool `get_funnel` returns the same block.
+
+It needs an API key with the `metrics:read` **[scope](/docs/scopes)**. It takes the same parameters as the other funnel reads (`period` or `start` and `end`, `attribution`, `currency`, `timezone`).
+
+```bash
+curl "https://api.trakyo.io/v1/funnel?period=30d&compare=previous" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "funnel",
+  "product": {
+    "sign_ups": 412,
+    "trials": 96,
+    "activated": 41,
+    "new_customers": 27,
+    "churned": 9,
+    "rates": {
+      "signup_to_trial": { "value": 23.3, "low_sample": false },
+      "trial_to_activated": { "value": 42.7, "low_sample": false },
+      "trial_to_paid": { "value": 28.1, "low_sample": false },
+      "signup_to_paid": { "value": 6.6, "low_sample": false }
+    },
+    "median_days_trial_to_paid": { "value": 9.5, "low_sample": false, "sample": 27 },
+    "has_product_events": true,
+    "previous": {
+      "range": { "start": "2026-10-25", "end": "2026-11-23", "timezone": "UTC" },
+      "sign_ups": 358,
+      "trials": 81,
+      "activated": 30,
+      "new_customers": 19,
+      "churned": 12
+    },
+    "trials_by_month": [
+      { "month": "2026-07", "trials": 40 },
+      { "month": "2026-08", "trials": 52 }
+    ]
+  }
+}
+```
+
+The numbers above are an example. The response also carries the click, visit and booking funnel that `/v1/funnel` has always returned, in `counts`, `stages` and `timing`. Visitors are counted there, as `counts.visits`.
+
+## What each count means
+
+Each count is the number of **people** in the range, each counted once. These are same-period counts, not cohorts. A person who signed up last month and paid this month counts as a sign-up last month and a new customer this month.
+
+| Field | Counts people who |
+| -- | -- |
+| `sign_ups` | signed up or filled a form (a `signup` conversion, or any form on your site). |
+| `trials` | started a trial (`trial_started`). |
+| `activated` | reached activation (`activated`). |
+| `new_customers` | made their first-ever payment (`purchase` or `paid`). |
+| `churned` | cancelled (`churned`). |
+
+`has_product_events` is `false` when no trial, activation or cancellation arrived in the range. The lower stages are then empty by construction. Send the stages from your backend to fill them in.
+
+## Rates and the median
+
+- `rates` are percentages. Each one is shown only when its starting count is at least 5. Under 5, `value` is `null` and `low_sample` is `true`. A rate can pass 100, because the two counts come from the same period.
+- `median_days_trial_to_paid` is the median number of days from a person's first trial to their first payment, for people who did both in the range. It is `null` under 5 people. `sample` says how many people the median is based on.
+
+## Compare with the previous period
+
+Add `compare=previous` to get `product.previous`: the same counts for the equal-length window before. Without it, `previous` is `null`.
+
+## trials_by_month
+
+`trials_by_month` has the trials started in each of the six calendar months that end with the range's last month, oldest first. A month with none reads `0`.
+
+## When the block is null
+
+`product` is `null` when it could not be read this time. The rest of the funnel is unaffected, so retry the request later.
+
+## Ask an AI assistant
+
+The MCP tool `get_funnel` takes the same range and returns this block. Set `compare: true` for the previous period. Ask in plain words, for example "Where is my trial-to-paid rate leaking this month?"
+
+---
+
+:::info[Learn more]
+Send the sign-ups, trials, activations, payments and cancellations these counts come from with **[Tracking conversions](/docs/conversions)**. Attach the app user id to a visitor with **[Identify app users](/docs/identify)**.
+:::

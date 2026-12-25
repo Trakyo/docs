@@ -30,9 +30,12 @@ curl "https://api.trakyo.io/v1/morning-report" \
   "timezone": "Europe/Paris",
   "metrics": ["visitors", "signups", "trials", "paying", "revenue", "best_source"],
   "last_sent_on": "2026-12-24",
-  "last_error": null
+  "last_error": null,
+  "eligible": true
 }
 ```
+
+`eligible` is `false` for an account that can't receive the report (a demo, paused or canceled account, or one managed by a partner account). Such an account can't turn it on.
 
 ## Change it
 
@@ -58,7 +61,7 @@ The response is the settings as they now are, in the same shape as the `GET`.
 | -- | -- | -- |
 | `enabled` | boolean | Turns the report on or off. |
 | `channel` | `"slack"` or `"email"` | Where it goes. `slack` needs a webhook saved. |
-| `slack_webhook_url` | string | The Slack incoming webhook URL, starting `https://hooks.slack.com/services/`. **Write-only**: it is saved in the vault and never returned. A `GET` shows only `slack_connected`. |
+| `slack_webhook_url` | string | The Slack incoming webhook URL, starting `https://hooks.slack.com/services/`. **Write-only**: it is saved in the vault and never returned. A `GET` shows only `slack_connected`. A blank value keeps the saved link. |
 | `email_to` | string or `null` | One email address. `null` or `""` sends it to the account owner's login email again. |
 | `send_hour` | integer, 0 to 23 | The hour it is sent, in the account's time zone. |
 | `metrics` | array | 1 to 6 of `visitors`, `signups`, `trials`, `paying`, `revenue`, `best_source`, each once. The list replaces the saved one, and the numbers appear in this order. |
@@ -79,6 +82,7 @@ The webhook URL is a secret. Trakyo never returns it, so a `GET` shows only whet
   - **[`invalid_slack_webhook`](/docs/errors/invalid_slack_webhook)**: `slack_webhook_url` is not a Slack webhook URL.
   - **[`invalid_metrics`](/docs/errors/invalid_metrics)**: `metrics` does not hold 1 to 6 of the six names, each once.
   - **[`slack_not_connected`](/docs/errors/slack_not_connected)**: `channel` is `slack`, and no webhook is saved or sent with this request.
+  - **[`report_not_available`](/docs/errors/report_not_available)**: `enabled` is `true`, and this account can't receive the report (`eligible` is `false` on `GET`).
   - **[`invalid_email`](/docs/errors/invalid_email)**: `email_to` is not one email address.
 
 ## Ask an AI assistant

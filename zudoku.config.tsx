@@ -101,6 +101,7 @@ const apiNavigation = (overviewPath: string, withReference: boolean): Navigation
       "errors/invalid_slack_webhook",
       "errors/invalid_metrics",
       "errors/slack_not_connected",
+      "errors/report_not_available",
       "errors/invalid_email",
       "errors/youtube_read_only",
       "errors/payload_too_large",

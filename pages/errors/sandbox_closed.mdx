@@ -1,0 +1,24 @@
+---
+title: sandbox_closed
+description: "503 — test workspaces are switched off right now."
+---
+
+**HTTP 503 · type `api_error`**
+
+Test workspaces are switched off right now. Nothing is wrong with your request.
+
+```json
+{
+  "error": {
+    "type": "api_error",
+    "code": "sandbox_closed",
+    "message": "Test workspaces are closed right now. Please try again later.",
+    "doc_url": "https://trakyo.io/docs/errors/sandbox_closed",
+    "request_id": "req_1a2b3c4d5e6f"
+  }
+}
+```
+
+## How to fix
+
+Try again later. Nothing in your request needs to change. If it stays closed for a long time, contact support with the `request_id`.

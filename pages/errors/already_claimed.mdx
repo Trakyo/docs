@@ -1,0 +1,24 @@
+---
+title: already_claimed
+description: "409 — the test workspace was already claimed, so its claim link is retired."
+---
+
+**HTTP 409 · type `invalid_request_error`**
+
+The test workspace has already been claimed. Its claim link is retired, so it can't be used again.
+
+```json
+{
+  "error": {
+    "type": "invalid_request_error",
+    "code": "already_claimed",
+    "message": "This test workspace has already been claimed.",
+    "doc_url": "https://trakyo.io/docs/errors/already_claimed",
+    "request_id": "req_1a2b3c4d5e6f"
+  }
+}
+```
+
+## How to fix
+
+Don't retry this claim link: it can't be used again. If you still need the workspace, ask the person who claimed it.

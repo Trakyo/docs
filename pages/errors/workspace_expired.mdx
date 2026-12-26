@@ -1,0 +1,24 @@
+---
+title: workspace_expired
+description: "403 — the test workspace was not claimed within 7 days."
+---
+
+**HTTP 403 · type `permission_error`**
+
+The test workspace was not claimed within **7 days**, so it has expired.
+
+```json
+{
+  "error": {
+    "type": "permission_error",
+    "code": "workspace_expired",
+    "message": "This test workspace has expired because it was not claimed in time.",
+    "doc_url": "https://trakyo.io/docs/errors/workspace_expired",
+    "request_id": "req_1a2b3c4d5e6f"
+  }
+}
+```
+
+## How to fix
+
+Create a new test workspace with `POST /v1/sandbox`, then get a claim link and give it to a person within 7 days.

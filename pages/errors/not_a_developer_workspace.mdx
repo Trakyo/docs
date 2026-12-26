@@ -1,0 +1,24 @@
+---
+title: not_a_developer_workspace
+description: "404 — the key's account is not a developer test workspace."
+---
+
+**HTTP 404 · type `invalid_request_error`**
+
+The sandbox routes only work for developer test workspaces. The account behind this API key is not one.
+
+```json
+{
+  "error": {
+    "type": "invalid_request_error",
+    "code": "not_a_developer_workspace",
+    "message": "This account is not a developer test workspace.",
+    "doc_url": "https://trakyo.io/docs/errors/not_a_developer_workspace",
+    "request_id": "req_1a2b3c4d5e6f"
+  }
+}
+```
+
+## How to fix
+
+Use an API key from a developer test workspace. A key from a regular Trakyo account gets this error on the sandbox routes.

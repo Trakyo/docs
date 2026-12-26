@@ -1,0 +1,33 @@
+---
+title: sandbox_limit_reached
+description: "429 — too many test workspaces were made from this network, or today's overall cap is used up."
+---
+
+**HTTP 429 · type `rate_limit_error`**
+
+Test workspaces are limited. This is hit when either:
+
+- this network has made **5 test workspaces in 24 hours**, or
+- the day's overall cap for test workspaces is used up.
+
+Workspaces made from Cloudflare Workers share one limit, so many apps running there can hit it together.
+
+```json
+{
+  "error": {
+    "type": "rate_limit_error",
+    "code": "sandbox_limit_reached",
+    "message": "Too many test workspaces were created from this network. Try again later.",
+    "doc_url": "https://trakyo.io/docs/errors/sandbox_limit_reached",
+    "request_id": "req_1a2b3c4d5e6f"
+  }
+}
+```
+
+The response includes `Retry-After` (seconds).
+
+## How to fix
+
+- Wait `Retry-After` seconds, then try again.
+- Create test workspaces from your own server, not from a Cloudflare Worker, so they don't share the Workers limit.
+- Reuse a test workspace you already have instead of creating a new one each time.

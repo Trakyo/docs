@@ -1,0 +1,25 @@
+---
+title: claim_required
+description: "403 — an unclaimed test workspace can't create or change links or automations yet."
+---
+
+**HTTP 403 · type `permission_error`**
+
+A test workspace that nobody has claimed yet cannot create or change links or automations.
+
+```json
+{
+  "error": {
+    "type": "permission_error",
+    "code": "claim_required",
+    "message": "This test workspace must be claimed before you can make changes.",
+    "doc_url": "https://trakyo.io/docs/errors/claim_required",
+    "request_id": "req_1a2b3c4d5e6f"
+  }
+}
+```
+
+## How to fix
+
+- Get a claim link with `POST /v1/sandbox/claim-link`.
+- Give the claim link to a person. They use it to claim the workspace, and then the changes go through.

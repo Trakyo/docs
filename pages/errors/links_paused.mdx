@@ -1,0 +1,26 @@
+---
+title: links_paused
+description: "403 — the account's plan is paused, so links cannot be made or changed."
+---
+
+**HTTP 403 · type `permission_error`**
+
+The account's plan is paused. Tracking keeps running and every existing link keeps working, but new links are off: the API refuses any write that makes or changes a link, a source, a content item, a country rule, a YouTube description or a YouTube automation rule.
+
+Reads, deletes, conversions, leads and transactions still work.
+
+```json
+{
+  "error": {
+    "type": "permission_error",
+    "code": "links_paused",
+    "message": "This account's plan is paused: new links are off. Tracking and existing links keep working. Resume the plan in Trakyo (Settings) to make or change links.",
+    "doc_url": "https://trakyo.io/docs/errors/links_paused",
+    "request_id": "req_1a2b3c4d5e6f"
+  }
+}
+```
+
+## How to fix
+
+Do not retry: the answer stays the same while the plan is paused. The account owner resumes the plan in Trakyo (Settings), or asks the Trakyo team to move it off the paused plan. Then the same request works.

@@ -55,16 +55,23 @@ Every error — from a malformed request to an internal failure — uses one env
 | [`unauthorized`](/docs/errors/unauthorized) | 401 | authentication_error |
 | [`forbidden`](/docs/errors/forbidden) | 403 | permission_error |
 | [`insufficient_scope`](/docs/errors/insufficient_scope) | 403 | permission_error |
+| [`claim_required`](/docs/errors/claim_required) | 403 | permission_error |
+| [`workspace_expired`](/docs/errors/workspace_expired) | 403 | permission_error |
 | [`not_found`](/docs/errors/not_found) | 404 | invalid_request_error |
 | [`unknown_lead`](/docs/errors/unknown_lead) | 404 | invalid_request_error |
 | [`unknown_content_item`](/docs/errors/unknown_content_item) | 404 | invalid_request_error |
+| [`not_a_developer_workspace`](/docs/errors/not_a_developer_workspace) | 404 | invalid_request_error |
 | [`conflict`](/docs/errors/conflict) | 409 | invalid_request_error |
 | [`qr_code_exists`](/docs/errors/qr_code_exists) | 409 | invalid_request_error |
+| [`already_claimed`](/docs/errors/already_claimed) | 409 | invalid_request_error |
 | [`payload_too_large`](/docs/errors/payload_too_large) | 413 | invalid_request_error |
 | [`unprocessable_entity`](/docs/errors/unprocessable_entity) | 422 | invalid_request_error |
 | [`youtube_read_only`](/docs/errors/youtube_read_only) | 422 | invalid_request_error |
 | [`rate_limit_exceeded`](/docs/errors/rate_limit_exceeded) | 429 | rate_limit_error |
+| [`sandbox_limit_reached`](/docs/errors/sandbox_limit_reached) | 429 | rate_limit_error |
+| [`developer_plan_link_limit`](/docs/errors/developer_plan_link_limit) | 429 | rate_limit_error |
 | [`internal_server_error`](/docs/errors/internal_server_error) | 500 | api_error |
+| [`sandbox_closed`](/docs/errors/sandbox_closed) | 503 | api_error |
 | [`service_unavailable`](/docs/errors/service_unavailable) | 503 | api_error |
 
 ## Retry guidance

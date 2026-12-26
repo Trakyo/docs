@@ -1,0 +1,25 @@
+---
+title: developer_plan_link_limit
+description: "429 — the free developer plan allows 25 new links a month."
+---
+
+**HTTP 429 · type `rate_limit_error`**
+
+The free developer plan allows **25 new links a month**. This request would make one more.
+
+```json
+{
+  "error": {
+    "type": "rate_limit_error",
+    "code": "developer_plan_link_limit",
+    "message": "The developer plan allows 25 new links a month. Upgrade to create more.",
+    "doc_url": "https://trakyo.io/docs/errors/developer_plan_link_limit",
+    "request_id": "req_1a2b3c4d5e6f"
+  }
+}
+```
+
+## How to fix
+
+- **Upgrade the plan** to create more links.
+- Wait for the next month, when the count starts again.

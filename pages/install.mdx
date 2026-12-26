@@ -130,7 +130,11 @@ curl -s https://api.trakyo.io/v1/setup/checklist \
     { "key": "domain", "done": true },
     { "key": "script", "done": false },
     { "key": "tool", "tool": "calendly", "done": false },
-    { "key": "hot_leads", "done": false }
+    { "key": "hot_leads", "done": true, "answer": "other_way" }
+  ],
+  "answers": [
+    { "item": "tool:iclosed", "answer": "not_used", "instead": "custom-booking", "at": "2026-12-26T10:00:00Z" },
+    { "item": "hot_leads", "answer": "other_way", "instead": null, "at": "2026-12-26T10:02:00Z" }
   ],
   "nudges": [
     { "key": "meta_capi" },
@@ -159,6 +163,38 @@ curl -s https://api.trakyo.io/v1/setup/checklist \
 Items are listed only when they apply, in the order the app shows them. New keys may be added
 over time: skip a `key` you do not know. An account set
 up only for its clients gets an empty list.
+
+`answers` is what the customer said on the list ("Not for me?" in the app), oldest first:
+
+- `not_used`: they don't use it. The item is no longer in `items`, and their setup answer was
+  corrected (a tool left their tools). `instead` is what they use instead: a setup tool id such as
+  `calendly` or `custom-booking`, `none`, or for Close `other`; `null` when they didn't say.
+- `other_way`: they did it another way. The item is in `items`, done, with `"answer": "other_way"`.
+
+### Answer an item
+
+`POST /v1/setup/checklist/answers` says the same thing for the customer, or undoes it. It needs the
+`links:write` [scope](/docs/scopes) and returns the checklist as it is after the answer.
+
+```bash
+curl -s -X POST https://api.trakyo.io/v1/setup/checklist/answers \
+  -H "Authorization: Bearer tky_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{ "item": "tool:iclosed", "answer": "not_used", "instead": "custom-booking" }'
+```
+
+- `item`: the item's `key`, or `tool:<tool>` for a tool item (`tool:iclosed`).
+- `answer`: `not_used`, `other_way`, or `clear` to undo the item's answer. Undo puts back only
+  what still holds: a tool picked again since stays as it is.
+- `instead` (with `not_used`, on a tool or `custom_form` item): what they use instead, a setup tool
+  id that answers the same question (booking, forms or payments), or `none`. For `tool:close`,
+  `other` or `none`. Not for `tool:gohighlevel`, which answers two questions.
+- `note` (with `other_way`): how they did it, at most 200 characters.
+
+Answering an item again replaces its answer. An unknown item, an `instead` the item does not
+offer, or `clear` on an item with no answer is a `400`. A hot-lead alert answered `not_used` also
+stops the `hot_leads` nudge, and an account whose answers say it takes no payments gets no
+`payments` nudge. The MCP connector does the same with `set_setup_checklist_answer`.
 
 `nudges` lists what the account is missing that would bring it more, as Trakyo's partner says it
 in the app. A nudge the customer chose not to see again is left out.

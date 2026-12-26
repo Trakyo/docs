@@ -1,0 +1,151 @@
+---
+title: Form capture
+description: Read and change form capture, the reading of the name, email and phone on your site's forms, from GET and PATCH /v1/form-capture, the other sites list, or the MCP connector.
+---
+
+Form capture is how Trakyo picks up the name, email and phone a visitor types into a form on your site. It is on by default for every account. What a visitor submits becomes a lead, and the page with the form is listed with the leads it brought. Visitors who send Global Privacy Control, or who carry the `trakyo-no-track` mark, are skipped. The owner can turn it off, and stop capture on every site of the account, at any time.
+
+Your other sites keep one visitor id with your own sites when a visitor moves between them. Your connected custom domains are listed automatically. You can add others, such as a shop or a booking site, up to 20.
+
+| Way | For |
+| -- | -- |
+| `GET` and `PATCH /v1/form-capture` | Your own code |
+| `POST` and `DELETE /v1/form-capture/sites` | Your own code, for other sites |
+| The MCP tools `get_form_capture`, `set_form_capture`, `add_other_site` and `remove_other_site` | An AI assistant connected to Trakyo, such as Claude |
+
+Reading needs an API key with the `leads:read` **[scope](/docs/scopes)**. Changing it needs `leads:write`, because the captured fills become leads.
+
+Only the account's owner can use these routes, with the owner's own key or a Trakyo staff key. A team member's key, or a key acting on a client through `X-Trakyo-Account`, gets `403 forbidden`.
+
+## Read it
+
+```bash
+curl "https://api.trakyo.io/v1/form-capture?limit=20" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "form_capture",
+  "enabled": true,
+  "set_by": "default",
+  "set_at": null,
+  "other_sites": [
+    {
+      "domain": "example.com",
+      "source": "connected",
+      "added_at": "2026-11-02T09:14:00.000Z",
+      "added_by": null
+    },
+    {
+      "domain": "shop.example.org",
+      "source": "manual",
+      "added_at": "2026-12-10T16:40:00.000Z",
+      "added_by": "manual"
+    }
+  ],
+  "detected_forms": {
+    "object": "list",
+    "data": [
+      {
+        "page_url": "https://example.com/contact",
+        "has_email": true,
+        "has_phone": true,
+        "has_name": true,
+        "report_count": 84,
+        "first_seen_at": "2026-11-03T08:02:00.000Z",
+        "last_seen_at": "2026-12-25T21:37:00.000Z",
+        "captured_leads": 12
+      }
+    ],
+    "has_more": false,
+    "url": "/v1/form-capture"
+  }
+}
+```
+
+The response carries these fields:
+
+| Field | Type | What it does |
+| -- | -- | -- |
+| `enabled` | boolean | Whether form capture is on. `true` until the owner turns it off. |
+| `set_by` | `"default"`, `"customer"`, `"staff"` or `"operator"` | Who chose the current value. `default` means nobody has changed it. |
+| `set_at` | string or `null` | When the value was chosen. `null` while it is the default. |
+| `other_sites` | array | Your connected custom domains and the other sites you listed. Each has `domain`, `source`, `added_at` and `added_by`. |
+| `other_sites[].source` | `"connected"`, `"manual"` or `"suggested"` | `connected` is one of your own custom domains. `manual` is a site you added. `suggested` is a site you added from one Trakyo suggested. |
+| `other_sites[].added_by` | `"manual"`, `"suggested"` or `null` | How you listed the site. `null` for a connected site. |
+| `detected_forms` | list | The pages of your site with a form, most recently seen first. |
+| `detected_forms.data[]` | object | One page: `page_url` (`https://host/path`, with no query or fragment), `has_email`, `has_phone`, `has_name`, `report_count`, `first_seen_at`, `last_seen_at` and `captured_leads`, the leads captured on that page. |
+| `detected_forms.has_more` | boolean | `true` when there is another page. Send the next `offset`. |
+
+Trakyo never shows a value a visitor typed. It shows only which fields a form has.
+
+The query takes `limit`, from 1 to 100 (default 50), and `offset`, from 0 (default 0).
+
+## Turn it on or off
+
+Send only `enabled`. The response is the whole form capture object, as it now is.
+
+```bash
+curl -X PATCH "https://api.trakyo.io/v1/form-capture" \
+  -H "Authorization: Bearer tky_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{ "enabled": false }'
+```
+
+The change is recorded in `set_by` and `set_at`: `customer` for your key, or `staff` for a Trakyo staff key. Turning it off stops capture on every site of the account until it is turned on again.
+
+## Other sites
+
+Add a site with `POST`. Its visitors then keep one visitor id with your sites. Pass the registrable domain, not a full URL. A leading `www.` is dropped.
+
+```bash
+curl -X POST "https://api.trakyo.io/v1/form-capture/sites" \
+  -H "Authorization: Bearer tky_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{ "domain": "shop.example.org" }'
+```
+
+```json
+{
+  "object": "form_capture_site",
+  "domain": "shop.example.org",
+  "source": "manual",
+  "added_at": "2026-12-26T10:12:00.000Z",
+  "added_by": "manual"
+}
+```
+
+- **`201`**: the site is now listed.
+- **`200`**: the site was already listed. The body is the same site, and nothing changes.
+
+Remove a site with `DELETE`, using the domain in the path. The answer is **`204`** with no body. Its visitors no longer keep the same visitor id with your sites from then on.
+
+```bash
+curl -X DELETE "https://api.trakyo.io/v1/form-capture/sites/shop.example.org" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+A connected site is one of your own custom domains. It cannot be removed here: the `DELETE` returns `422`. Remove it in the app's custom domains settings.
+
+## Refusals
+
+- **[`400 bad_request`](/docs/errors/bad_request)**: the body is not valid JSON, `enabled` is not `true` or `false`, or the body holds a field that is not listed above.
+- **[`401 unauthorized`](/docs/errors/unauthorized)** and **[`403 insufficient_scope`](/docs/errors/insufficient_scope)**: the key is missing, or lacks `leads:read` or `leads:write`.
+- **[`403 forbidden`](/docs/errors/forbidden)**: the key belongs to a team member, or acts on a client. Only the account's owner can use these routes.
+- **[`404 not_found`](/docs/errors/not_found)**: on `GET` or `PATCH`, the account has no form capture settings (rare). On `DELETE`, the site is not listed.
+- **[`422 unprocessable_entity`](/docs/errors/unprocessable_entity)**: the site cannot be listed, and nothing changes. The `message` says which case:
+  - the domain is not a site domain, such as `com`;
+  - it is one of your own domains, which Trakyo tracks already, or one not verified yet;
+  - the account already lists 20 other sites;
+  - on `DELETE`, the site is a connected custom domain.
+
+## Ask an AI assistant
+
+`get_form_capture` returns the same answer as the `GET`. It takes `limit` and `offset`. `set_form_capture` takes `enabled`. Turning it off stops capture on the account's sites, so the assistant asks you first. `add_other_site` and `remove_other_site` take `domain`. Removing a site stops its visitors keeping one visitor id with your sites, so the assistant asks you first too. All four need the connector key to hold the matching scope. Ask in plain words, for example "Is form capture on, and which of my pages have a form?"
+
+---
+
+:::info[Learn more]
+Which key can do what is in **[Scopes](/docs/scopes)**. Attach your app's user id to a visitor with **[Identify app users](/docs/identify)**.
+:::

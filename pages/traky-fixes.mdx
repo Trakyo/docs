@@ -1,0 +1,99 @@
+---
+title: Traky's fixes
+description: List the fixes Traky made or asks to make, say yes or no, and undo one, from /v1/actions or the MCP connector.
+---
+
+Traky, Trakyo's AI partner, fixes things in your setup. A safe fix it makes by itself and tells you about. A risky one it asks first: in the app's "What Traky fixed" card, in your WhatsApp group or Slack channel with Trakyo, and here. Every fix keeps what it changed, so it can be undone.
+
+| Way | For |
+| -- | -- |
+| `GET /v1/actions`, `GET /v1/actions/{id}` | List the fixes and their state |
+| `POST /v1/actions/{id}/approve`, `/decline`, `/undo` | Say yes or no, or put a fix back |
+| The MCP tools `list_traky_actions`, `approve_traky_action`, `decline_traky_action`, `undo_traky_action` | An AI assistant connected to Trakyo, such as Claude |
+
+Reading needs an API key with the `automations:read` **[scope](/docs/scopes)**. Yes, no and undo need `automations:write`. A view-only account cannot change anything (`403`).
+
+## List the fixes
+
+```bash
+curl "https://api.trakyo.io/v1/actions?status=open" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "list",
+  "has_more": false,
+  "url": "/v1/actions",
+  "data": [
+    {
+      "object": "traky_action",
+      "id": "tact_3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "kind": "meta_capi_on",
+      "risk": "risky",
+      "status": "proposed",
+      "reason": { "key": "meta_capi_nudge" },
+      "target": { "dataset_id": "1234567890", "name": "Main pixel" },
+      "before": null,
+      "after": null,
+      "undoable": false,
+      "approve_from": ["app", "api", "mcp", "whatsapp", "slack", "staff"],
+      "proposed_via": "traky",
+      "created_at": "2026-12-26T10:00:00.000Z",
+      "expires_at": "2027-01-09T10:00:00.000Z",
+      "decided_at": null,
+      "decided_via": null,
+      "finished_at": null,
+      "error": null,
+      "undone_at": null,
+      "undone_via": null,
+      "undo_error": null
+    }
+  ]
+}
+```
+
+`status=open` lists only the questions waiting for an answer. Without it you get everything, newest first, 50 a page (`limit` up to 100, then `starting_after` with the last `id`, see **[pagination](/docs/pagination)**).
+
+| `kind` | What Traky does |
+| -- | -- |
+| `meta_capi_on` | Switches on Meta's Conversions API for your pixel, so Meta is told who bought. Risky: asked first. |
+| `extension_link_catch` | The browser extension caught an untracked link before you posted it. Logged only. |
+
+| `status` | Meaning |
+| -- | -- |
+| `proposed` | Waiting for a yes or a no, until `expires_at`. Then `expired`. |
+| `approved`, `running` | Said yes; being done. |
+| `done` | Done. `before` and `after` say what changed. |
+| `failed` | It did not work. `error` says why, in a short code. A yes again tries once more. |
+| `declined` | Someone said no. Traky does not ask again for 30 days. |
+| `undoing`, `undone` | Being put back; put back. |
+| `expired` | Nobody answered in time. |
+
+`decided_via` says where the answer came from: `app`, `api`, `mcp`, `whatsapp`, `slack`, `staff`, or `auto` when Traky made a safe fix by itself.
+
+## Say yes or no
+
+```bash
+curl -X POST "https://api.trakyo.io/v1/actions/tact_3fa85f64-5717-4562-b3fc-2c963f66afa6/approve" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+A yes runs the fix at once and answers the action as it is afterwards, `done` or `failed`. Saying yes again to one already approved changes nothing. A kind whose `approve_from` does not list `api` (or `mcp`, for an AI assistant) is refused with `403`: say yes in the app.
+
+`POST /v1/actions/{id}/decline` says no. A no is taken for every kind.
+
+An action that expired, or was already answered, is refused with `409` (**[conflict](/docs/errors/conflict)**).
+
+## Undo a fix
+
+```bash
+curl -X POST "https://api.trakyo.io/v1/actions/tact_3fa85f64-5717-4562-b3fc-2c963f66afa6/undo" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+Undo puts a `done` fix back as it was and answers it as `undone`. `undoable` says when that is possible. If you changed the same thing yourself since, your change is kept, the action stays `done`, and `undo_error` says why. A fix that cannot be undone is refused with `409`.
+
+## The browser extension's reports
+
+`POST /v1/actions/reports` is how Trakyo's browser extension logs an untracked link it caught (`extension_link_catch`). It needs `links:write`, and `client_ref` makes it idempotent: the same `client_ref` always returns the same action. You do not need it unless you build your own extension.

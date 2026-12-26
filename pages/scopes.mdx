@@ -17,8 +17,8 @@ Grant the minimum set your integration needs — read scopes for dashboards, wri
 | `content:read` | `GET /v1/content`, `GET /v1/content/{id}`, **the sources reads** (`GET /v1/sources`, `GET /v1/sources/{id}`), and the previews of the [YouTube tools](/docs/youtube-tools) |
 | `content:write` | `POST /v1/content`, `PATCH`/`DELETE /v1/content/{id}`, and the changes of the [YouTube tools](/docs/youtube-tools) |
 | `sources:write` | `POST /v1/sources`, `PATCH`/`DELETE /v1/sources/{id}` |
-| `leads:read` | `GET /v1/leads`, `GET /v1/leads/{id}`, `GET /v1/leads/{id}/events`, `GET /v1/leads/{id}/notes` |
-| `leads:write` | `POST /v1/leads`, `DELETE /v1/leads/{id}`, note create/edit/delete |
+| `leads:read` | `GET /v1/leads`, `GET /v1/leads/{id}`, `GET /v1/leads/{id}/events`, `GET /v1/leads/{id}/notes`, `GET /v1/form-capture` ([form capture](/docs/form-capture), owner's keys only) |
+| `leads:write` | `POST /v1/leads`, `DELETE /v1/leads/{id}`, note create/edit/delete, `PATCH /v1/form-capture` (turning [form capture](/docs/form-capture) on or off), `POST /v1/form-capture/sites` and `DELETE /v1/form-capture/sites/{domain}` |
 | `transactions:read` | `GET /v1/transactions`, `GET /v1/transactions/{id}` |
 | `transactions:write` | `POST /v1/transactions`, `PATCH`/`DELETE /v1/transactions/{id}` |
 | `conversions:read` / `conversions:write` | Server-side [conversions](/docs/conversions) |

@@ -1,0 +1,127 @@
+---
+title: Money levels and milestones
+description: Read an account's money level, weekly streak and milestones, and follow new milestones, from the API or the MCP connector.
+---
+
+Trakyo gives every account a money level and a weekly streak, and records each money milestone it reaches. Traky shows them in the app and posts them in the customer's WhatsApp group or Slack channel with Trakyo. You can read the same numbers three ways:
+
+| Way | For |
+|---|---|
+| `GET /v1/progress` | The level, streak, this week and last week, bests and newest milestones |
+| `GET /v1/progress/milestones` | New milestones as they happen, as a feed you follow with a cursor |
+| The MCP tool `get_my_progress` and the MCP event `milestone.reached` | An AI assistant connected to Trakyo, such as Claude |
+
+Both routes need an API key with the `metrics:read` [scope](/docs/scopes). Trakyo checks each account once an hour, so a new sale shows within the hour.
+
+## How levels work
+
+The level (0 to 7) comes from the account's best calendar month of money tracked:
+
+| Level | Reached at |
+|---|---|
+| 1 | The first sale (at least $1) |
+| 2 | A $1,000 month |
+| 3 | A $10,000 month |
+| 4 | A $50,000 month |
+| 5 | A $100,000 month |
+| 6 | A $250,000 month |
+| 7 | A $1,000,000 month |
+
+Money is in USD, with refunds netted, placed by when each sale was made. Months and weeks (Monday to Sunday) follow the account's time zone. The streak is the number of weeks in a row with a sale; the week still running never breaks it.
+
+## Read the progress
+
+```bash
+curl -s https://api.trakyo.io/v1/progress \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "progress",
+  "as_of": "2026-12-21T12:00:00.000Z",
+  "time_zone": "America/New_York",
+  "level": 3,
+  "next_level": { "level": 4, "milestone": "month_50k", "month_usd": 50000 },
+  "this_month": { "month": "2026-12", "usd": 23000.5 },
+  "this_week": {
+    "week_start": "2026-12-21",
+    "usd": 1840,
+    "previous_usd": 12400,
+    "change_pct": -85,
+    "streak_weeks": 7,
+    "top_content": null
+  },
+  "last_week": {
+    "week_start": "2026-12-14",
+    "usd": 12400,
+    "previous_usd": 10500,
+    "change_pct": 18,
+    "streak_weeks": 6,
+    "top_content": { "content_item_id": "ci_...", "title": "How I sell", "source": "youtube", "usd": 4200 }
+  },
+  "streak_weeks": 7,
+  "best_week": { "week_start": "2026-12-14", "usd": 12400 },
+  "best_month": { "month": "2026-11", "usd": 31000 },
+  "milestones": [
+    { "id": "ms_7", "kind": "best_week", "period": "2026-12-14", "amount_usd": 12400, "reached_at": "2026-12-21T05:00:00.000Z", "level": null }
+  ]
+}
+```
+
+- `next_level`: what the next level needs; `month_usd` is 0 for the first sale, and the whole field is `null` at level 7.
+- `this_week` is the week so far, `last_week` the last whole week. `top_content` is the content that made the most money that week (last touch), or `null`.
+- `streak_weeks` at the top is the live streak.
+- `milestones`: the 10 newest, newest first.
+
+## Follow new milestones
+
+`GET /v1/progress/milestones` lists each milestone as Trakyo finds it, oldest first. Start with `?after=latest` to get only what happens from now, then ask again with the `cursor` you were given.
+
+```bash
+curl -s "https://api.trakyo.io/v1/progress/milestones?after=latest" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "ms_42",
+      "object": "milestone",
+      "kind": "month_10k",
+      "period": "2026-12",
+      "amount_usd": 10450.4,
+      "reached_at": "2026-12-20T10:00:00.000Z",
+      "found_at": "2026-12-20T10:17:00.000Z",
+      "level": 3
+    }
+  ],
+  "has_more": false,
+  "truncated": false,
+  "cursor": "42.1766318400000",
+  "url": "/v1/progress/milestones"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `kind` | `first_sale`, `month_1k`, `month_10k`, `month_50k`, `month_100k`, `month_250k`, `month_1m`, or `best_week` (a week with more money than any before it) |
+| `period` | The month (`YYYY-MM`) of a month milestone, the week's Monday of a best week, empty for the first sale |
+| `reached_at` / `found_at` | When it was reached, and when Trakyo's hourly check found it. The feed is ordered by `found_at` |
+| `level` | The level it gives (1 to 7), `null` for a best week |
+| `cursor` | Pass it as `after` next time, exactly as it is. It moves forward even when nothing happened |
+| `truncated` | Your cursor was older than 30 days, so some milestones may be missing |
+
+Only milestones reached in the week before Trakyo found them are listed. History found the first time an account is checked is in `GET /v1/progress`, not in the feed.
+
+## In an AI assistant
+
+The MCP tool `get_my_progress` returns the same numbers as `GET /v1/progress`, so you can ask Claude or ChatGPT "how am I doing?" or "what level am I?".
+
+The connector also offers the MCP event `milestone.reached`, which works like the [hot lead event](/docs/hot-lead-events): a client that subscribes, such as Claude Code with MCP events on, is told when the account reaches a milestone. The event carries `kind`, `period`, `amount_usd` and `level`.
+
+:::note
+MCP events are a beta in Claude Code, and claude.ai connectors can't receive them yet.
+:::

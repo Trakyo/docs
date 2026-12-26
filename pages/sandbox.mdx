@@ -1,0 +1,93 @@
+---
+title: Start a test workspace (for AI agents)
+description: An AI agent can make a Trakyo test workspace with one request, send test events, and hand a person a link to claim it.
+---
+
+You can start a Trakyo workspace without an account and without a key. One request gives you a working test key, a workspace with sample data, and a claim link for a person.
+
+## 1. Create the workspace
+
+No key is needed:
+
+```bash
+curl -X POST "https://api.trakyo.io/v1/sandbox"
+```
+
+The response is `201`. The fields you use:
+
+| Field | What it is |
+|---|---|
+| `api_key` | A test key (`tky_test_...`). Shown once. It expires in 7 days. |
+| `claim_url` | The link a person opens to claim the workspace. |
+| `tracking_script` | The tag to put on your site. |
+| `expires_at` | When an unclaimed workspace is deleted. |
+| `plan` | `sandbox` until someone claims it. |
+| `next_steps` | Short plain-words steps for the next move. |
+| `links` | `docs`, `mcp` and `dashboard` links. |
+
+Save `api_key` and `claim_url` now. The key is not shown again.
+
+## 2. Use the key
+
+Send the key as a Bearer token, like any other key:
+
+```bash
+curl "https://api.trakyo.io/v1/metrics?period=7d" \
+  -H "Authorization: Bearer tky_test_..."
+```
+
+While the workspace is unclaimed, it can:
+
+- send events, conversions, leads and transactions
+- read everything, including the sample data
+
+It cannot create or change links, country rules or automations. Those calls return [`claim_required`](/docs/errors/claim_required).
+
+## 3. Hand the claim link to a person
+
+Give `claim_url` to a person. They enter their email and an 8-digit code. The workspace then becomes a free developer plan:
+
+- 25 new links and 1,000 events a month
+- no card
+- the same key keeps working and gains link and automation access (this can take up to a minute)
+
+If nobody claims the workspace within 7 days, it is deleted. Calls with its key then return [`workspace_expired`](/docs/errors/workspace_expired).
+
+To make a new claim link, call `POST /v1/sandbox/claim-link`. The key needs a write scope for this. Check the plan and usage at any time with `GET /v1/sandbox`.
+
+## Limits
+
+- 2 workspaces a minute and 5 a day per network, and 300 a day overall. Past a limit you get [`sandbox_limit_reached`](/docs/errors/sandbox_limit_reached) with a `Retry-After` header. Workspaces made from Cloudflare Workers share one limit.
+- Test emails at `@example.com` are ignored as placeholders. Use a real-looking address.
+
+## Worked example
+
+1. Create the workspace with `POST /v1/sandbox`, and keep `api_key` and `claim_url`.
+2. Add `tracking_script` to your site.
+3. Send a test sale:
+
+```bash
+curl -X POST "https://api.trakyo.io/v1/conversions" \
+  -H "Authorization: Bearer tky_test_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "identity": { "email": "buyer@acme.co" },
+    "event": {
+      "kind": "purchase",
+      "external_id": "test_order_1",
+      "value": "49.00",
+      "currency": "USD"
+    }
+  }'
+```
+
+4. Read the results back:
+
+```bash
+curl "https://api.trakyo.io/v1/metrics?period=7d" \
+  -H "Authorization: Bearer tky_test_..."
+```
+
+The test sale counts in `totals.revenue`. To attribute a sale to a real click, pass `identity.trakyo_id` as shown in [Tracking conversions](/docs/conversions#identity).
+
+When a person is ready, send them `claim_url`. The same key carries on working after they claim it.

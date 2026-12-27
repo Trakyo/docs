@@ -60,6 +60,7 @@ curl "https://api.trakyo.io/v1/actions?status=open" \
 | `meta_capi_on` | Switches on Meta's Conversions API for your pixel, so Meta is told who bought. Risky: asked first. |
 | `extension_link_catch` | The browser extension caught an untracked link before you posted it. Logged only. |
 | `meta_ad_params` | Puts Trakyo's URL parameters on Meta website ads that have none, so each click is credited to its ad. Risky: asked first. Only new ads (a few days old) and paused ones, because Meta reviews a changed ad again and its learning restarts. Not open to every account yet. |
+| `iclosed_add_closer` | Adds a closer to your iClosed list of closers to track, because calls they booked were skipped. Risky: asked first, since the list can be on purpose. `target.email` is the closer. Undo takes them off again. |
 
 | `status` | Meaning |
 | -- | -- |

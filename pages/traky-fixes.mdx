@@ -59,6 +59,7 @@ curl "https://api.trakyo.io/v1/actions?status=open" \
 | -- | -- |
 | `meta_capi_on` | Switches on Meta's Conversions API for your pixel, so Meta is told who bought. Risky: asked first. |
 | `extension_link_catch` | The browser extension caught an untracked link before you posted it. Logged only. |
+| `meta_ad_params` | Puts Trakyo's URL parameters on Meta website ads that have none, so each click is credited to its ad. Risky: asked first. Only new ads (a few days old) and paused ones, because Meta reviews a changed ad again and its learning restarts. Not open to every account yet. |
 
 | `status` | Meaning |
 | -- | -- |
@@ -79,7 +80,9 @@ curl -X POST "https://api.trakyo.io/v1/actions/tact_3fa85f64-5717-4562-b3fc-2c96
   -H "Authorization: Bearer tky_live_..."
 ```
 
-A yes runs the fix at once and answers the action as it is afterwards, `done` or `failed`. Saying yes again to one already approved changes nothing. A kind whose `approve_from` does not list `api` (or `mcp`, for an AI assistant) is refused with `403`: say yes in the app.
+A yes runs the fix at once and answers the action as it is afterwards, `done` or `failed`.
+
+For `meta_ad_params`, `target.ads` lists the ads (`ad_id`, `name`, `creative_id`). Traky makes a copy of each ad's creative from the same post, keeps your own URL parameters and adds Trakyo's, and points the ad at the copy. `after.ads` says what happened to each ad (`swapped`, `already`, `unsupported` or `failed`). Undo points each ad back at the creative it had, unless you changed the ad since. Saying yes again to one already approved changes nothing. A kind whose `approve_from` does not list `api` (or `mcp`, for an AI assistant) is refused with `403`: say yes in the app.
 
 `POST /v1/actions/{id}/decline` says no. A no is taken for every kind.
 

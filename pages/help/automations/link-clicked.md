@@ -113,6 +113,8 @@ All of these are text fields, so you get is, is not, contains, does not contain,
 
 `click.source` is `link` or `qr`. The `visitor` block carries where they were, what they were on, and whether the click came through a VPN or a proxy.
 
+`network.type` is `isp` (home or mobile internet), `hosting` (a data centre, which includes Google, Cloudflare WARP and Zscaler, so a real person can show up as `hosting`), `education`, `government`, or `null` when we can't tell. `mobile_carrier` is `null` for now.
+
 :::note[Include contact details]
 With the toggle on, Trakyo also sends the visitor's IP address and ad ids, and the lead's email, phone and name when it knows them.
 :::

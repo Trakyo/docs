@@ -133,6 +133,8 @@ A path matches however the visitor arrived. A full URL carries whatever UTMs hap
 }
 ```
 
+`network.type` is `isp` (home or mobile internet), `hosting` (a data centre, which includes Google, Cloudflare WARP and Zscaler, so a real person can show up as `hosting`), `education`, `government`, or `null` when we can't tell. `mobile_carrier` is `null` for now.
+
 ---
 
 ## How this trigger is typically used

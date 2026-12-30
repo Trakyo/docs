@@ -1,0 +1,52 @@
+---
+title: Link options
+description: End a link on a date, lock it with a password, make it permanent, add a note and tags.
+---
+
+A short link can do more than redirect. Set these on `POST /v1/links` (create) or `PATCH /v1/links/{domain_id}/{key}` (update). Every link the API returns carries them. They are the same options as **Edit link → Want this link to do more?** in the app.
+
+| Field | Meaning |
+|---|---|
+| `expires_at` | When the link stops working, in UTC (`2027-03-31T23:59:00Z`). `null` clears it. |
+| `expired_url` | Where an ended link sends visitors. `null`: a "this link has ended" page (410). |
+| `password` | Visitors type it before they reach the page (4 characters to 72 bytes; an empty or wrong one is refused, with at most 10 tries a minute per visitor). Write-only: a read returns `has_password` instead. `null` removes it. |
+| `redirect_permanent` | `true`: redirect with 301 instead of 302. Every click is still counted. |
+| `forward_params` | `true` (default): parameters on the short link (`?utm_source=…`) are passed on. `false`: they are not. |
+| `note` | A note for your team, never shown to visitors (up to 1,000 characters). |
+| `tags` | Up to 10 labels of 32 characters, stored lower case. Sending `tags` **replaces** the link's tags; `[]` or `null` clears them. |
+
+Writing needs `links:write`. Only the fields you send change.
+
+## End a link, or lock it
+
+```bash
+curl -X PATCH "https://api.trakyo.io/v1/links/{domain_id}/spring-sale" \
+  -H "Authorization: Bearer tky_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "expires_at": "2027-03-31T23:59:00Z",
+    "expired_url": "https://example.com/sale-is-over",
+    "tags": ["spring sale", "instagram"]
+  }'
+```
+
+```bash
+curl -X PATCH "https://api.trakyo.io/v1/links/{domain_id}/vip" \
+  -H "Authorization: Bearer tky_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{ "password": "spring27" }'
+```
+
+## Find links by tag
+
+```bash
+curl "https://api.trakyo.io/v1/links?tag=instagram" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+## Good to know
+
+- A change reaches visitors within about a minute.
+- A visit to an ended or locked link is not counted as a click. Once a visitor types the right password, the link opens for them for a day. Sending `password` again, even the same one, locks everyone out again, so leave it out of updates that are not about the password.
+- Creating a link that already exists (same URL, content item and domain, no custom slug) returns that link, with the options you sent applied to it.
+- The same options are on the MCP connector's `create_link` and `update_link`, and `list_links` takes `tag`.

@@ -1,0 +1,93 @@
+---
+title: SDK and CLI (JavaScript)
+description: Start a test workspace from your terminal with npx trakyo, call the API from TypeScript, and track visits in a React app.
+---
+
+Two open-source packages, both on npm and in **[Trakyo/trakyo-js](https://github.com/Trakyo/trakyo-js)** on GitHub:
+
+| Package | What it does |
+|---|---|
+| **[`trakyo`](https://www.npmjs.com/package/trakyo)** | The API from TypeScript or JavaScript, and the `npx trakyo` command |
+| **[`@trakyo/analytics`](https://www.npmjs.com/package/@trakyo/analytics)** | The tracking script for apps, with a React component |
+
+## 1. Get a key from your terminal
+
+No account is needed:
+
+```bash
+npx trakyo init
+```
+
+This makes a **[test workspace](/docs/sandbox)** and saves its key to `.env.local` (or `.env`) as `TRAKYO_API_KEY`. It prints a claim link: open it to keep the workspace, free. Unclaimed, it is deleted after 7 days.
+
+Already have a key? Save it instead:
+
+```bash
+npx trakyo login
+npx trakyo whoami
+```
+
+## 2. Call the API
+
+```bash
+npm install trakyo
+```
+
+```ts
+import { Trakyo } from "trakyo";
+
+const trakyo = new Trakyo(); // reads TRAKYO_API_KEY
+
+await trakyo.conversions.create({
+  identity: { trakyo_id: visitorId, email: "buyer@company.com" },
+  event: { kind: "purchase", external_id: "order_1042", value: "49.00", currency: "USD" },
+});
+```
+
+`visitorId` is the visitor id from the browser (step 3). Save it on your user or order and send it with each **[conversion](/docs/conversions)**: it ties the sale to the click that earned it.
+
+Every endpoint in the **[API reference](/docs/api)** is one typed call away:
+
+```ts
+const lead = await trakyo.get("/v1/leads/{id}", { path: { id: "lead_..." } });
+
+for await (const lead of trakyo.paginate("/v1/leads", { query: { warmth: "hot" } })) {
+  console.log(lead.id);
+}
+```
+
+The SDK retries timeouts, dropped connections, `429` and `5xx` for you. It retries a write only when that cannot record it twice: each conversion, lead and transaction gets an **[Idempotency-Key](/docs/idempotency)**, the same on every try. Errors are typed (`AuthenticationError`, `RateLimitError`, ...) and carry `code`, `requestId` and `docUrl`.
+
+## 3. Track visits in your app
+
+```bash
+npm install @trakyo/analytics
+```
+
+```tsx
+import { Analytics } from "@trakyo/analytics/react";
+
+<Analytics host="go.yoursite.com" />
+```
+
+`host` is your tracking domain from Trakyo. Without one, the script loads from `trakyo.link`. Read the visitor id with `getTrakyoId()`:
+
+```ts
+import { getTrakyoId } from "@trakyo/analytics";
+
+const visitorId = await getTrakyoId();
+```
+
+:::warning[Booking or form embeds]
+On a page with Calendly, Typeform or another embed, put the plain tag in `<head>` instead, so it runs before the embed does. See **[Install](/docs/install)**.
+:::
+
+## For AI agents
+
+Add `--json` to any command for output an agent can read. `npx trakyo api GET /v1/links` calls any endpoint. From code, `Trakyo.createSandbox()` makes a test workspace with no key.
+
+---
+
+:::info
+Learn more about test workspaces **[here](/docs/sandbox)**.
+:::

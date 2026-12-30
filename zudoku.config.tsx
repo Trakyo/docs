@@ -45,6 +45,7 @@ const apiNavigation = (overviewPath: string, withReference: boolean): Navigation
     items: [
       { type: "doc", file: "index", path: overviewPath, label: "Overview" },
       "quickstart",
+      "sdk",
       "authentication",
       "scopes",
       "agency",

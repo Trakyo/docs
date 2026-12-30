@@ -44,7 +44,7 @@ While the workspace is unclaimed, it can:
 
 - make 3 test links to a page on your own computer (`localhost`, `127.0.0.1`, `[::1]` or `*.localhost`)
 
-It cannot make other links, or change country rules or automations. Those calls return [`claim_required`](/docs/errors/claim_required). A 4th test link returns [`test_link_limit`](/docs/errors/test_link_limit). `GET /v1/sandbox` shows `test_links_left`.
+It cannot make other links, or change country rules or automations. Those calls return [`claim_required`](/docs/errors/claim_required). A 4th test link returns [`developer_plan_link_limit`](/docs/errors/developer_plan_link_limit). `GET /v1/sandbox` shows `test_links_left`.
 
 ## 3. Prove it works
 

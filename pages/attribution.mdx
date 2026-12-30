@@ -25,7 +25,7 @@ Any other value returns [`400 invalid_attribution_mode`](/docs/errors/invalid_at
 
 :::caution{title="Multi-touch is app-exclusive for now"}
 
-The Trakyo dashboard also offers **Multi-touch (split credit)**, which splits credit equally across every touch in a lead's journey (stored as `linear`). Multi-touch is **not available via the API yet** — it's app-exclusive for now.
+The Trakyo dashboard also offers **Multi-touch (split credit)**, which splits credit equally across every touch in a lead's journey (stored as `linear`). In the API it has its own endpoint, `GET /v1/attribution/split?by=content` (or `by=source`), with the same numbers as the dashboard: counts are fractions (to 4 decimals) and revenue is split the same way. Over MCP the tool is `get_split_credit`. The other endpoints take `first_touch` or `last_touch` only.
 
 Also note the API **never reads your account's dashboard attribution preference** — the mode is set per request via the `attribution` parameter. If your dashboard is set to multi-touch (or last touch) and you call the API without the parameter, you get **first-touch** numbers, which will not match what you see in-app.
 

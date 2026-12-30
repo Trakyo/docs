@@ -1,11 +1,13 @@
 ---
 title: developer_plan_link_limit
-description: "429 — the free developer plan allows 25 new links a month."
+description: "429 — the free developer plan allows 25 new links a month, or an unclaimed test workspace used its 3 test links."
 ---
 
 **HTTP 429 · type `rate_limit_error`**
 
 The free developer plan allows **25 new links a month**. This request would make one more.
+
+An unclaimed [test workspace](/docs/sandbox) gets the same code when it has already made its **3 test links** (links to a page on your own computer). The message then says so.
 
 ```json
 {
@@ -23,3 +25,4 @@ The free developer plan allows **25 new links a month**. This request would make
 
 - **Upgrade the plan** to create more links.
 - Wait for the next month, when the count starts again.
+- For a test workspace: reuse or change one of its test links, or give its claim link to a person (`POST /v1/sandbox/claim-link`).

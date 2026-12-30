@@ -78,6 +78,10 @@ Add `compare=previous` to get `product.previous`: the same counts for the equal-
 
 `product` is `null` when it could not be read this time. The rest of the funnel is unaffected, so retry the request later.
 
+## Named steps: custom_steps
+
+`custom_steps` sits at the top level of the response, beside `product`. It lists the **[named events](/docs/custom-events)** that are funnel steps, in the order to draw them: each has `id`, `name`, `position` and `people`, the people with that event in the range, each counted once. It is an empty list when none is a step, and `null` when it did not load this time or for an agency's client account. Its `null` does not touch `product`.
+
 ## Ask an AI assistant
 
 The MCP tool `get_funnel` takes the same range and returns this block. Set `compare: true` for the previous period. Ask in plain words, for example "Where is my trial-to-paid rate leaking this month?"

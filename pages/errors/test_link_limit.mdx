@@ -1,0 +1,25 @@
+---
+title: test_link_limit
+description: "429 — an unclaimed test workspace has already made its 3 test links."
+---
+
+**HTTP 429 · type `rate_limit_error`**
+
+Before a person claims it, a test workspace can make 3 test links, each to a page on your own computer. This request would have made a 4th.
+
+```json
+{
+  "error": {
+    "type": "rate_limit_error",
+    "code": "test_link_limit",
+    "message": "An unclaimed test workspace may make 3 test links. Reuse or change one of them, or claim the workspace: get a claim link from POST /v1/sandbox/claim-link and give it to a person.",
+    "doc_url": "https://trakyo.io/docs/errors/test_link_limit",
+    "request_id": "req_1a2b3c4d5e6f"
+  }
+}
+```
+
+## How to fix
+
+- Reuse one of your test links, or change where it goes with `PATCH /v1/links/{domain_id}/{key}` (it must still go to a page on your computer).
+- Or get a claim link with `POST /v1/sandbox/claim-link` and give it to a person. A claimed workspace can make 25 links a month.

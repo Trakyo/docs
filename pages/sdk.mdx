@@ -58,6 +58,20 @@ for await (const lead of trakyo.paginate("/v1/leads", { query: { warmth: "hot" }
 
 The SDK retries timeouts, dropped connections, `429` and `5xx` for you. It retries a write only when that cannot record it twice: each conversion, lead and transaction gets an **[Idempotency-Key](/docs/idempotency)**, the same on every try. Errors are typed (`AuthenticationError`, `RateLimitError`, ...) and carry `code`, `requestId` and `docUrl`.
 
+## Check it works, end to end
+
+```bash
+npx trakyo verify --url http://localhost:3000
+```
+
+It checks the page's tag, makes a test link to the page and tells you to open it. Then do a test signup or sale in that browser, and run it again with the visitor id it asks for (`window.trakyo_id`):
+
+```bash
+npx trakyo verify --url http://localhost:3000 --visitor <trakyo_id>
+```
+
+It exits `0` only when the test conversion was credited to the link. Any other answer says what to fix next. In code: `trakyo.setup.journey(trakyoId)`.
+
 ## 3. Track visits in your app
 
 ```bash

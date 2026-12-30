@@ -1,0 +1,194 @@
+---
+title: Named events
+description: Name the events your account already receives, and read and change them from /v1/custom-events, the candidates list, the funnel, the MCP connector or an automation.
+---
+
+Trakyo already receives events nobody has named: a form that was submitted, a conversion your backend sent, a payment's product, an event kind no other list knows. A **named event** gives one of those a name you choose. It then has its own number on the dashboard, can be a step of the **[software funnel](/docs/funnel)**, and can start an automation.
+
+Naming an event changes nothing that was already counted. It changes how the events are shown and counted from then on.
+
+| Way | For |
+| -- | -- |
+| `GET`, `POST`, `PATCH` and `DELETE /v1/custom-events`, and `GET /v1/custom-events/candidates` | Your own code |
+| `custom_steps` in `GET /v1/funnel` | Your own code, for the funnel's named steps |
+| The automation triggers **Named event recorded** and **Named event taken back** | Sending the event to another tool |
+| The MCP tools `list_custom_events`, `create_custom_event`, `update_custom_event` and `delete_custom_event` | An AI assistant connected to Trakyo, such as Claude |
+
+Reading needs an API key with the `leads:read` **[scope](/docs/scopes)**. Changing needs `leads:write`. Only the account's owner can use these routes, with the owner's own key or a Trakyo staff key. A team member's key, or a key acting on a client through `X-Trakyo-Account`, gets `403 forbidden`.
+
+## Find the names to name
+
+`GET /v1/custom-events/candidates` lists the names that arrive and are not named yet, most events first. It looks at the last `days` days (1 to 365, default 90) and returns at most 200 names. Refunds are not counted.
+
+```bash
+curl "https://api.trakyo.io/v1/custom-events/candidates?days=90" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "list",
+  "data": [
+    {
+      "source_kind": "form",
+      "match_name": "Founding member waitlist",
+      "events": 38,
+      "last_seen": "2026-12-28T16:02:11.000Z",
+      "example_event_type": "typeform_submission"
+    }
+  ],
+  "url": "/v1/custom-events/candidates"
+}
+```
+
+Each candidate's `source_kind` and `match_name` are what you send to name it.
+
+## Read the named events
+
+`GET /v1/custom-events` lists the named events. Each has its totals over a window: `from` to `to`, by default the last 30 days, at most 365.
+
+```bash
+curl "https://api.trakyo.io/v1/custom-events?from=2026-12-01&to=2026-12-31&include=candidates" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+```json
+{
+  "object": "list",
+  "data": [
+    {
+      "object": "custom_event",
+      "id": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+      "name": "Founding member waitlist",
+      "source_kind": "form",
+      "match_name": "Founding member waitlist",
+      "counts_as_money": false,
+      "value_mode": "none",
+      "fixed_value": null,
+      "show_in_funnel": true,
+      "funnel_position": 2,
+      "created_at": "2026-12-20T09:14:00.000Z",
+      "updated_at": "2026-12-20T09:14:00.000Z",
+      "totals": {
+        "from": "2026-12-01T00:00:00.000Z",
+        "to": "2026-12-31T23:59:59.999Z",
+        "events": 38,
+        "refunds": null,
+        "value_usd": 0,
+        "cost_per_event": 4.12
+      }
+    }
+  ],
+  "url": "/v1/custom-events"
+}
+```
+
+Add `include=candidates` to get the unnamed names in the same answer, as a `candidates` array. If they could not be read this time, the answer still carries the totals, with `candidates` set to `null` and `candidates_unavailable` set to `true`. Ask again later.
+
+## Name an event
+
+Send one candidate's `source_kind` and `match_name`, exactly as the candidates list gives them, with a `name`.
+
+```bash
+curl -X POST "https://api.trakyo.io/v1/custom-events" \
+  -H "Authorization: Bearer tky_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Founding member waitlist",
+    "source_kind": "form",
+    "match_name": "Founding member waitlist",
+    "show_in_funnel": true,
+    "funnel_position": 2
+  }'
+```
+
+The response is `201` with the named event, in the same shape as an item of the list above.
+
+## Change a named event
+
+`PATCH /v1/custom-events/{id}` changes only the fields you send. The answer is the event as it now is. The source and the match cannot change: to name a different candidate, name it again.
+
+```bash
+curl -X PATCH "https://api.trakyo.io/v1/custom-events/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90" \
+  -H "Authorization: Bearer tky_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{ "counts_as_money": true, "value_mode": "fixed", "fixed_value": 25 }'
+```
+
+## Delete a named event
+
+`DELETE /v1/custom-events/{id}` removes the name and answers `204`. The events it named stay as they were, and its totals stop showing.
+
+## Fields
+
+| Field | Type | What it does |
+| -- | -- | -- |
+| `name` | string | The name on the dashboard, 1 to 255 characters. Spaces at the ends are removed. |
+| `source_kind` | `form`, `api`, `payment` or `webhook` | Where the events come from. Fixed once named. |
+| `match_name` | string | The form, conversion, product or event kind the events carry. Fixed once named, up to 255 characters. |
+| `counts_as_money` | boolean | Whether the event counts toward money. Default `false`. |
+| `value_mode` | `none`, `fixed` or `event` | `none` gives no value. `fixed` gives each counted event `fixed_value`. `event` uses each event's own amount. A value needs `counts_as_money`. A payment is never `fixed`, because its amount is already revenue. |
+| `fixed_value` | number or `null` | The USD value of each counted event when `value_mode` is `fixed`. |
+| `show_in_funnel` | boolean | Whether the event is a step of the **[funnel](/docs/funnel)**. Default `false`. |
+| `funnel_position` | integer, 1 to 10, or `null` | The step's place. Needed with `show_in_funnel`. |
+
+The totals, read only:
+
+| Field | Meaning |
+| -- | -- |
+| `events` | Events counted in the window. Refunds are not included. |
+| `refunds` | Refunds in the window. `null` for a payment, because its refunds are already netted in its value. |
+| `value_usd` | The value in USD. For a payment this is already revenue: do not add it again. |
+| `cost_per_event` | The spend in the window (Meta plus manual) divided by `events`. `null` without spend. |
+
+The account can have at most 50 named events.
+
+## Refusals
+
+- **`400 bad_request`**: the body is not valid JSON, a field has the wrong type, a field is not listed above, the name is empty or too long, `source_kind` or `match_name` is not one the account has, or the value is not allowed for the source (a `fixed` value on a payment, a value without `counts_as_money`, or a `fixed_value` that is not a finite number).
+- **`400 invalid_date_range`**: `from` or `to` is not a date, `from` is after `to`, or the window is longer than 365 days.
+- **[`401 unauthorized`](/docs/errors/unauthorized)** and **[`403 insufficient_scope`](/docs/errors/insufficient_scope)**: the key is missing or lacks the scope.
+- **[`403 forbidden`](/docs/errors/forbidden)**: the key is not the account owner's, or it acts on a client account.
+- **[`404 not_found`](/docs/errors/not_found)**: no named event has that id. A malformed id gets the same answer.
+- **[`409 conflict`](/docs/errors/conflict)**: a named event already has that name, or already names that match.
+- **[`422 unprocessable_entity`](/docs/errors/unprocessable_entity)**: the account already has 50 named events. Delete one first.
+
+## Funnel steps: `custom_steps`
+
+`GET /v1/funnel` returns the named events that are funnel steps at the top level, in `custom_steps`, in the order to draw them. Each has `id`, `name`, `position` and `people`, the number of people with that event in the range, each counted once. The list is empty when no named event is a step. It is `null` when it did not load this time, and for an agency's client account, because named events belong to the account itself. The rest of the funnel is unaffected. See **[Software funnel](/docs/funnel)**.
+
+## Automation triggers
+
+Two trigger types send a named event to the endpoints of an **[automation](/docs/help/automations/overview)** or an outbound webhook. The payload's `type` is the trigger.
+
+**`custom_event.recorded`** is sent when a named event is recorded. It is sent only to endpoints that name this type, so an endpoint with no trigger filter does not get it. Use a filter on `custom_event_id` to pick one named event. A Stripe sale whose name arrives late (a placeholder product name, then the real one) is sent once, for the real name.
+
+```json
+{
+  "type": "custom_event.recorded",
+  "data": {
+    "custom_event_id": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+    "name": "Founding member waitlist",
+    "source_kind": "form",
+    "match_name": "Founding member waitlist",
+    "event_type": "typeform_submission",
+    "amount_usd": null,
+    "lead": { "id": "lead_4473a793-1e29-4dec-864b-1809c5cd8d7d" },
+    "links": { "lead": "https://app.trakyo.io/leads?id=4473a793-1e29-4dec-864b-1809c5cd8d7d" }
+  }
+}
+```
+
+**`custom_event.reversed`** is sent when a payment that was counted under a named event is taken back, because the processor's record of the same sale superseded it. It goes to every endpoint that received the original, whatever its filter. `amount_usd` is text with a minus sign, as `payment.reversed` sends it, for example `"-497.00"`. It has `is_reversal: true` and a `reason`, such as `refund` or `duplicate`. Net it against the `custom_event.recorded` with the same `custom_event_id`.
+
+Read the full list of automation triggers in **[Automations](/docs/help/automations/overview)**.
+
+## Ask an AI assistant
+
+`list_custom_events` returns the same as the `GET`, with the candidates. `create_custom_event`, `update_custom_event` and `delete_custom_event` take the same fields as the `POST`, `PATCH` and `DELETE`. Ask in plain words, for example "Name the founding member waitlist form and show it in the funnel as step 2." Deleting a named event stops its number from showing, so the assistant asks first.
+
+---
+
+:::info[Learn more]
+The funnel's named steps are in **[Software funnel](/docs/funnel)**. Which key can do what is in **[Scopes](/docs/scopes)**.
+:::

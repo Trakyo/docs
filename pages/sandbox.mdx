@@ -19,7 +19,7 @@ The response is `201`. The fields you use:
 |---|---|
 | `api_key` | A test key (`tky_test_...`). Shown once. It expires in 7 days. |
 | `claim_url` | The link a person opens to claim the workspace. |
-| `tracking_host` | This workspace's own tracking host (`<id>.trky.io`). |
+| `tracking_host` | This workspace's own tracking host (`<id>.trky.io`), while it is unclaimed. Once it is claimed, add your site's own domain in Trakyo. |
 | `tracking_script` | The tag to put on your site. It loads from `tracking_host`, and it works on `localhost` too. |
 | `expires_at` | When an unclaimed workspace is deleted. |
 | `plan` | `sandbox` until someone claims it. |
@@ -42,7 +42,7 @@ While the workspace is unclaimed, it can:
 - send events, conversions, leads and transactions
 - read everything, including the sample data
 
-- make 3 test links to a page on your own computer (`localhost`, `127.0.0.1`, `[::1]` or `*.localhost`)
+- make 3 test links to a page on your own computer (`localhost`, `127.0.0.1`, `[::1]` or `*.localhost`), with `POST /v1/links`. A test link keeps the short name Trakyo gives it and has no preview text or image of its own. You can change where it goes with `PATCH`, to another page on your computer.
 
 It cannot make other links, or change country rules or automations. Those calls return [`claim_required`](/docs/errors/claim_required). A 4th test link returns [`developer_plan_link_limit`](/docs/errors/developer_plan_link_limit). `GET /v1/sandbox` shows `test_links_left`.
 

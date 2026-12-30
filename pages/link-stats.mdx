@@ -1,0 +1,49 @@
+---
+title: Link stats
+description: One link's clicks over time, with where they came from, the device, the browser, and bots counted apart.
+---
+
+`GET /v1/links/{domain_id}/{key}/stats` answers "who clicked this link?": how many clicks and people, how many scanned its QR code, clicks per day, and the top countries, devices, sources, browsers and operating systems. It is the same view as clicking a link's **Clicks** number in the app.
+
+```bash
+curl "https://api.trakyo.io/v1/links/{domain_id}/spring-sale/stats?period=30d&timezone=America/Toronto" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+| Parameter | Meaning |
+|---|---|
+| `period` | `24h`, `7d`, `30d` (default) or `90d`, ending today. |
+| `start`, `end` | A window of your own instead (`YYYY-MM-DD`), at most 365 days. Not with `period`. |
+| `timezone` | IANA zone for the day boundaries and the `series` (default `UTC`). |
+
+Reading needs `links:read`.
+
+## The answer
+
+```json
+{
+  "start": "2026-12-01", "end": "2026-12-30", "timezone": "America/Toronto",
+  "clicks": 1324, "people": 1069, "qr_scans": 318, "bot_clicks": 187,
+  "bucket": "day",
+  "series": [{ "date": "2026-12-01", "clicks": 22 }, { "date": "2026-12-02", "clicks": 31 }],
+  "countries": { "top": [{ "key": "CA", "clicks": 541 }, { "key": "US", "clicks": 397 }], "other": 386 },
+  "devices":   { "top": [{ "key": "mobile", "clicks": 1033 }, { "key": "desktop", "clicks": 238 }], "other": 53 },
+  "sources":   { "top": [{ "key": "instagram.com", "clicks": 689 }, { "key": "qr", "clicks": 318 }, { "key": "app:tiktok", "clicks": 172 }, { "key": "", "clicks": 145 }], "other": 0 },
+  "browsers":  { "top": [{ "key": "Safari", "clicks": 702 }], "other": 622 },
+  "os":        { "top": [{ "key": "iOS", "clicks": 720 }], "other": 604 }
+}
+```
+
+- **`clicks`** counts people. Bot clicks (servers and cloud hosts, unless the visitor later booked or paid) are left out of it and of every breakdown, and counted in **`bot_clicks`**.
+- **`people`** is distinct visitors among those clicks. **`qr_scans`** is the part of `clicks` that came from the link's QR code.
+- **`series`** has every day of the window, zeros included; past 92 days it is by week (`bucket: "week"`, each `date` a Monday).
+- Each breakdown has its **top 10**, biggest first, and **`other`** for the rest. An empty `key` means not known.
+- **`sources`**: `qr` for a QR scan, a referring site (`instagram.com`), `app:<name>` when an app's own browser sent no referrer (`app:tiktok`, `app:instagram`), or `""` when there was neither.
+- Countries are ISO 3166-1 codes (`GB` is the United Kingdom).
+
+## Good to know
+
+- The numbers lag clicks by a minute or two, and an answer is kept for a minute.
+- Link-safety scanners are left out of everything, as the link's lifetime `clicks` counter leaves them out. Social preview crawlers, visits to an ended or locked link, and setter links are never counted.
+- A `503` means the stats cannot be read right now; retry.
+- The MCP connector's `get_link_stats` tool returns the same answer.

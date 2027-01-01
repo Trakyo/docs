@@ -71,6 +71,19 @@ Gives each video its **own** tracked link to `destination_url`, so clicks are co
 
 `domain_id` (from `GET /v1/domains`) picks the domain for new links. A `source_url` that is already a Trakyo link is refused: to send links somewhere else, use **Change where links go**.
 
+By default every live video of the account is included. To choose:
+
+| Field | What it does |
+|---|---|
+| `channel_ids` | Only these channels' videos (their `UC…` ids), e.g. two of your three channels. Up to 50. `channel_id` still works for one, and the two are combined. |
+| `privacy` | `public` for public videos only, as the app does by default. `all` (the default) includes unlisted and private videos. |
+
+```json
+{ "flow": "replace", "source_url": "https://calendly.com/you/call", "destination_url": "https://calendly.com/you/call", "channel_ids": ["UCaaa…", "UCbbb…"], "privacy": "public" }
+```
+
+Send the same `channel_ids` and `privacy` to `POST /v1/youtube/bulk-update` with the `content_item_ids` you picked from the preview.
+
 ## Track new videos automatically
 
 The rules that put Trakyo links in the descriptions of new videos, the same ones as in the app. An account can have 10. A rule saved or changed through the API is saved **switched off**; the answer carries a `change_request` whose `approve_url` the user opens to switch it on. `enabled: false` switches a rule off at once. `POST /v1/youtube/automations/run` asks to run them now instead of on the next hourly run, and also waits for the user's approval.

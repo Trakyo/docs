@@ -1,0 +1,74 @@
+---
+title: Aura
+description: Connect Aura (aura-app.ai) with one key, no Zapier, from GET, POST and DELETE /v1/integrations/aura or the MCP connector. Booked, moved and cancelled calls then come into Trakyo by themselves.
+---
+
+[Aura](https://aura-app.ai) is a call scheduler. Connect it with one Aura key and Trakyo adds its own webhooks in your Aura workspace: each booked, moved and cancelled call then comes into Trakyo by itself, with no Zapier. A booked call becomes a lead with an `aura_booking` event, credited to the link, video or ad that brought the person when they came through a Trakyo link or a page running your Trakyo tag.
+
+| Way | For |
+| -- | -- |
+| Integrations → Aura in the app | You |
+| `GET`, `POST` and `DELETE /v1/integrations/aura` | Your own code |
+| The MCP tools `get_aura_connection`, `connect_aura` and `disconnect_aura` | An AI assistant connected to Trakyo, such as Claude |
+
+Reading needs an API key with the `leads:read` **[scope](/docs/scopes)**. Connecting and disconnecting need `leads:write`, because each booked call becomes a lead.
+
+## Get an Aura key
+
+1. In Aura, open **Settings → API Keys**.
+2. Click **New key**, pick the **Admin** scope and the **Live** environment. Only an Admin key can add webhooks, and a test key (`aura_pk_test_…`) cannot add any.
+3. Copy it. Aura shows it once.
+
+## Connect
+
+```bash
+curl -X POST "https://api.trakyo.io/v1/integrations/aura" \
+  -H "Authorization: Bearer tky_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{"api_key": "aura_pk_live_..."}'
+```
+
+```json
+{
+  "object": "aura_connection",
+  "connected": true,
+  "webhooks_on": true,
+  "error": null,
+  "webhooks_left": false
+}
+```
+
+Trakyo checks the key with Aura, adds one webhook for each of `call.booked`, `call.rescheduled` and `call.cancelled`, and keeps the key encrypted, to repair and remove them later. The key is never returned. Send it again, or a new key, to repair or replace the connection.
+
+A refusal you can act on answers `200` with `error` set:
+
+| `error` | What to do |
+| -- | -- |
+| `invalid_key` | Aura does not know the key. Copy it again. |
+| `test_key` | Make a Live key. |
+| `missing_permission` | Make a key with the Admin scope. |
+| `rate_limited` | Aura is busy: try again in a minute. |
+| `unavailable` | Aura did not answer: try again. |
+| `read_failed` | The saved key could not be read: connect again. |
+
+## Read it
+
+```bash
+curl "https://api.trakyo.io/v1/integrations/aura" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+`connected` says a key is on file. `webhooks_on` says whether Aura still sends every call to Trakyo, asked of Aura now (`null` when Aura could not be asked). When it is `false`, connect again with the key.
+
+## Disconnect
+
+```bash
+curl -X DELETE "https://api.trakyo.io/v1/integrations/aura" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
+Trakyo removes its webhooks from Aura and deletes the key. Calls already recorded stay. When Aura cannot be reached the key is deleted anyway and `webhooks_left` is `true`: Aura may still list Trakyo's webhooks in **Settings → Webhooks**, and you can delete them there.
+
+## Credit each call
+
+Aura keeps every parameter of a booking link and sends it back with the call. So the visitor key arrives when the person opened your Aura link from a Trakyo link (the link adds `trakyo_id`) or from a page running your Trakyo tag (the tag adds it to Aura links and embeds). A call booked from a bare Aura link is still recorded, joined to the lead by email and phone, with no source.

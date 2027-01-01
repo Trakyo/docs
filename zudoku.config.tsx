@@ -67,7 +67,7 @@ const apiNavigation = (overviewPath: string, withReference: boolean): Navigation
     type: "category",
     label: "Guides",
     icon: "book-marked",
-    items: ["conversions", "identify", "funnel", "country-rules", "link-options", "link-stats", "youtube-tools", "hot-lead-events", "funnel-watch", "money-progress", "linkedin-ads", "morning-report", "traky-fixes", "form-capture", "custom-events", "sandbox"],
+    items: ["conversions", "identify", "funnel", "country-rules", "link-options", "link-stats", "youtube-tools", "hot-lead-events", "funnel-watch", "money-progress", "linkedin-ads", "morning-report", "traky-fixes", "form-capture", "custom-events", "aura", "sandbox"],
   },
   // Once the Help Center is live the reference is its own tab (see navigation).
   ...(withReference ? [{ type: "link", to: "/api", label: "API Reference", icon: "code" } as const] : []),

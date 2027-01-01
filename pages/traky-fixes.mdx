@@ -61,6 +61,8 @@ curl "https://api.trakyo.io/v1/actions?status=open" \
 | `extension_link_catch` | The browser extension caught an untracked link before you posted it. Logged only. |
 | `meta_ad_params` | Puts Trakyo's URL parameters on Meta website ads that have none, so each click is credited to its ad. Risky: asked first. Only new ads (a few days old) and paused ones, because Meta reviews a changed ad again and its learning restarts. Not open to every account yet. |
 | `iclosed_add_closer` | Adds a closer to your iClosed list of closers to track, because calls they booked were skipped. Risky: asked first, since the list can be on purpose. `target.email` is the closer. Undo takes them off again. |
+| `page_key_in_hash` | A page your links lead to drops `?trakyo_id=` from its address on the way in (a redirect or a script), but keeps the `#` part. Your links to that host then also pass the key there, and the Trakyo tag reads it. Risky: asked first. Raised by Trakyo's own page check after two checks agree. `target.host`, `target.page`, `target.lost_at` (where the address ended). Undo stops it. |
+| `page_key_steps` | The same, for a page that drops the `#` part too, so only whoever built the site can fix it. A yes answers with the steps to send them; nothing in Trakyo changes, and there is nothing to undo. Same `target` fields. |
 
 | `status` | Meaning |
 | -- | -- |

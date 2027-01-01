@@ -1,0 +1,45 @@
+---
+title: Smart routing
+description: Send different visitors to different pages from one short link, by device, language, place or time.
+---
+
+One short link, different pages: iPhones to the App Store and Android to Google Play, French speakers to the French page, a city to its own page, or nights and weekends to a booking page. Everyone else goes to the link's own `url`. Set `routing` on `POST /v1/links` (create) or `PATCH /v1/links/{domain_id}/{key}` (update); every link the API returns carries it. It is the same as **Edit link → Send people to different pages** in the app.
+
+```bash
+curl -X PATCH "https://api.trakyo.io/v1/links/{domain_id}/get-the-app" \
+  -H "Authorization: Bearer tky_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "routing": {
+      "by": "device",
+      "routes": [
+        { "when": { "device": "ios" }, "url": "https://apps.apple.com/app/your-app/id123" },
+        { "when": { "device": "android" }, "url": "https://play.google.com/store/apps/details?id=com.you.app" }
+      ]
+    }
+  }'
+```
+
+## What can decide
+
+One kind per link, in `by`. Each route's `when` takes that kind's shape.
+
+| `by` | `when` | Example |
+|---|---|---|
+| `device` | `{ "device": "ios" \| "android" \| "computer" }` | iPhone or iPad to the App Store |
+| `language` | `{ "language": "fr" }`, an ISO 639-1 code | the browser's first language |
+| `place` | `{ "country": "CA" }` or `{ "country": "CA", "city": "Montréal" }` | a city, then the rest of its country |
+| `time` | `{ "days": [1,2,3,4,5], "from": "18:00", "to": "09:00" }`, with `timezone` on the routing | nights and weekends |
+
+- `routes` holds 1 to 10 routes, tried **in order**: the first that fits decides. Anyone none fits gets the link's `url`.
+- `time` needs `timezone`, an IANA zone (`America/Toronto`). `days` are the days a window starts on, 0 (Sunday) to 6. A `to` before `from` runs past midnight into the next day. `to` itself is outside the window, except `23:59`, which means the end of the day.
+- The same answer twice is refused (the second could never be reached), and so is any page that is not a full `https://` address.
+- Sending `routing` **replaces** the link's routing. `null` removes it. Writing needs `links:write`.
+
+## Good to know
+
+- [Country rules](/country-rules) come first: a visitor they block, or send elsewhere, is not routed.
+- A visitor whose place cannot be read in time, and link checkers (YouTube, Meta), get the link's own page.
+- Every click is counted, whichever page it went to.
+- Not for setter links.
+- The MCP connector's `create_link` and `update_link` take `routing` too.

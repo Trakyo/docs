@@ -65,6 +65,9 @@ curl "https://api.trakyo.io/v1/custom-events?from=2026-12-01&to=2026-12-31&inclu
       "counts_as_money": false,
       "value_mode": "none",
       "fixed_value": null,
+      "fixed_currency": "USD",
+      "meta_event": null,
+      "send_to_meta": false,
       "show_in_funnel": true,
       "funnel_position": 2,
       "created_at": "2026-12-20T09:14:00.000Z",
@@ -74,6 +77,8 @@ curl "https://api.trakyo.io/v1/custom-events?from=2026-12-01&to=2026-12-31&inclu
         "to": "2026-12-31T23:59:59.999Z",
         "events": 38,
         "refunds": null,
+        "value": 0,
+        "currency": "USD",
         "value_usd": 0,
         "cost_per_event": 4.12
       }
@@ -128,7 +133,10 @@ curl -X PATCH "https://api.trakyo.io/v1/custom-events/3f9c2a7e-5b1d-4c8e-9a6f-2d
 | `match_name` | string | The form, conversion, product or event kind the events carry. Fixed once named, up to 255 characters. |
 | `counts_as_money` | boolean | Whether the event counts toward money. Default `false`. |
 | `value_mode` | `none`, `fixed` or `event` | `none` gives no value. `fixed` gives each counted event `fixed_value`. `event` uses each event's own amount. A value needs `counts_as_money`. A payment is never `fixed`, because its amount is already revenue. |
-| `fixed_value` | number or `null` | The USD value of each counted event when `value_mode` is `fixed`. |
+| `fixed_value` | number or `null` | The value of each counted event when `value_mode` is `fixed`, in `fixed_currency`. |
+| `fixed_currency` | a currency code, such as `USD`, `EUR` or `GBP` | The currency of `fixed_value`. Only supported codes. On create it is the account's currency (`USD` when none). A change keeps it unless you send one. |
+| `meta_event` | a Meta event, or `null` | The Meta standard event to send each event as: `Purchase`, `Lead`, `CompleteRegistration`, `Schedule`, `Subscribe`, `StartTrial`, `Contact`, `SubmitApplication`, `ViewContent`, `AddToCart` or `InitiateCheckout`. `null` sends nothing. |
+| `send_to_meta` | boolean | `true` sends each event recorded from then on to Meta as `meta_event`. `false` stops it. See **[Send to Meta](#send-to-meta)**. |
 | `show_in_funnel` | boolean | Whether the event is a step of the **[funnel](/docs/funnel)**. Default `false`. |
 | `funnel_position` | integer, 1 to 10, or `null` | The step's place. Needed with `show_in_funnel`. |
 
@@ -138,10 +146,32 @@ The totals, read only:
 | -- | -- |
 | `events` | Events counted in the window. Refunds are not included. |
 | `refunds` | Refunds in the window. `null` for a payment, because its refunds are already netted in its value. |
+| `value` | The same value in the account's display currency, converted per day. |
+| `currency` | The code of `value`: the account's display currency, or `USD` when no exchange rate exists. |
 | `value_usd` | The value in USD. For a payment this is already revenue: do not add it again. |
 | `cost_per_event` | The spend in the window (Meta plus manual) divided by `events`. `null` without spend. |
 
 The account can have at most 50 named events.
+
+## Money and Meta rules
+
+- A `Purchase` needs an event that counts as money with a value: `counts_as_money` on, and a `value_mode` of `fixed` or `event`. Otherwise it is refused with `400`.
+- A `Purchase` by value (`value_mode` `event`) needs a source that carries an amount: a payment or a conversion sent to `POST /v1/conversions`. A form or a webhook is refused with `400`.
+- A fixed `Purchase` of 0 is refused with `400`.
+- `send_to_meta: true` needs a `meta_event`. Sending to Meta needs a connected Meta pixel: without one the answer is `422`.
+- `fixed_currency` takes only the supported codes, such as `USD`, `EUR` or `GBP`.
+
+## Send to Meta
+
+Set `meta_event` and `send_to_meta: true`. Then:
+
+- Each event recorded from then on is sent once, when it first matches, to the account's Meta pixel as that Meta event. Events recorded before are not sent.
+- The value is sent by `value_mode`. A payment in a currency other than USD is sent once its exchange rate arrives.
+- A zero-value `Purchase` is sent as `CompleteRegistration`.
+- If the account's standard conversion already sends the same event to the same pixel, the standard conversion is the one sent. The named event does not send it again.
+- Meta's own rules still apply, as for any conversion: consent, identifiers and the ad-attribution gate.
+
+`send_to_meta: false` stops it.
 
 ## Refusals
 
@@ -151,11 +181,11 @@ The account can have at most 50 named events.
 - **[`403 forbidden`](/docs/errors/forbidden)**: the key is not the account owner's, or it acts on a client account.
 - **[`404 not_found`](/docs/errors/not_found)**: no named event has that id. A malformed id gets the same answer.
 - **[`409 conflict`](/docs/errors/conflict)**: a named event already has that name, or already names that match.
-- **[`422 unprocessable_entity`](/docs/errors/unprocessable_entity)**: the account already has 50 named events. Delete one first.
+- **[`422 unprocessable_entity`](/docs/errors/unprocessable_entity)**: the account already has 50 named events. Delete one first. Or sending to Meta has no connected Meta pixel.
 
 ## Funnel steps: `custom_steps`
 
-`GET /v1/funnel` returns the named events that are funnel steps at the top level, in `custom_steps`, in the order to draw them. Each has `id`, `name`, `position` and `people`, the number of people with that event in the range, each counted once. The list is empty when no named event is a step. It is `null` when it did not load this time, and for an agency's client account, because named events belong to the account itself. The rest of the funnel is unaffected. See **[Software funnel](/docs/funnel)**.
+`GET /v1/funnel` returns the named events that are funnel steps at the top level, in `custom_steps`, in the order to draw them. Each has `id`, `name`, `position` and `people`, the number of people with that event in the range, each counted once. The list is empty when no named event is a step. It is `null` when it did not load this time, and for an agency's client account, because named events belong to the account itself. The rest of the funnel is unaffected, and `custom_steps` keeps the same shape. See **[Software funnel](/docs/funnel)**.
 
 ## Automation triggers
 
@@ -185,7 +215,7 @@ Read the full list of automation triggers in **[Automations](/docs/help/automati
 
 ## Ask an AI assistant
 
-`list_custom_events` returns the same as the `GET`, with the candidates. `create_custom_event`, `update_custom_event` and `delete_custom_event` take the same fields as the `POST`, `PATCH` and `DELETE`. Ask in plain words, for example "Name the founding member waitlist form and show it in the funnel as step 2." Deleting a named event stops its number from showing, so the assistant asks first.
+`list_custom_events` returns the same as the `GET`, with the candidates. `create_custom_event`, `update_custom_event` and `delete_custom_event` take the same fields as the `POST`, `PATCH` and `DELETE`, including `meta_event`, `send_to_meta` and `fixed_currency`. Ask in plain words, for example "Name the founding member waitlist form and show it in the funnel as step 2." Deleting a named event stops its number from showing, so the assistant asks first.
 
 ---
 

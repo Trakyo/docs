@@ -82,6 +82,20 @@ const visitorId = await getTrakyoId();
 On a page with Calendly, Typeform or another embed, put the plain tag in `<head>` instead, so it runs before the embed does. See **[Install](/docs/install)**.
 :::
 
+## 4. Check it works, end to end
+
+```bash
+npx trakyo verify --url http://localhost:3000
+```
+
+It checks the page's tag, makes a test link to the page and tells you to open it. Then do a test signup or sale in that browser, and run it again with the visitor id it asks for (`window.trakyo_id`):
+
+```bash
+npx trakyo verify --url http://localhost:3000 --visitor <trakyo_id>
+```
+
+It exits `0` only when the test conversion was credited to the link. Any other answer says what to fix next. In code: `trakyo.setup.journey(trakyoId)`.
+
 ## For AI agents
 
 Add `--json` to any command for output an agent can read. `npx trakyo api GET /v1/links` calls any endpoint. From code, `Trakyo.createSandbox()` makes a test workspace with no key.

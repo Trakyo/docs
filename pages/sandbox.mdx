@@ -19,7 +19,8 @@ The response is `201`. The fields you use:
 |---|---|
 | `api_key` | A test key (`tky_test_...`). Shown once. It expires in 7 days. |
 | `claim_url` | The link a person opens to claim the workspace. |
-| `tracking_script` | The tag to put on your site. |
+| `tracking_host` | This workspace's own tracking host (`<id>.trky.io`), while it is unclaimed. Once it is claimed, add your site's own domain in Trakyo. |
+| `tracking_script` | The tag to put on your site. It loads from `tracking_host`, and it works on `localhost` too. |
 | `expires_at` | When an unclaimed workspace is deleted. |
 | `plan` | `sandbox` until someone claims it. |
 | `next_steps` | Short plain-words steps for the next move. |
@@ -41,9 +42,23 @@ While the workspace is unclaimed, it can:
 - send events, conversions, leads and transactions
 - read everything, including the sample data
 
-It cannot create or change links, country rules or automations. Those calls return [`claim_required`](/docs/errors/claim_required).
+- make 3 test links to a page on your own computer (`localhost`, `127.0.0.1`, `[::1]` or `*.localhost`), with `POST /v1/links`. A test link keeps the short name Trakyo gives it and has no preview text or image of its own. You can change where it goes with `PATCH`, to another page on your computer.
 
-## 3. Hand the claim link to a person
+It cannot make other links, or change country rules or automations. Those calls return [`claim_required`](/docs/errors/claim_required). A 4th test link returns [`developer_plan_link_limit`](/docs/errors/developer_plan_link_limit). `GET /v1/sandbox` shows `test_links_left`.
+
+## 3. Prove it works
+
+A `201` from `POST /v1/conversions` means the conversion was saved, not that it was credited. Check one visitor from click to sale:
+
+1. Put `tracking_script` first in the `<head>` of your app, running on your computer.
+2. Make a test link to a page of the app: `POST /v1/links` with `"url": "http://localhost:3000/"` and a `content_item_id`.
+3. Open the link in a browser and read `window.trakyo_id` on the page.
+4. Do a test signup or sale in that browser, and send it with `POST /v1/conversions` and `identity.trakyo_id` set to that id.
+5. Call `GET /v1/setup/journey?trakyo_id=<id>`. `status: "attributed"` means it works. Any other status comes with a `next_step` that says what to fix.
+
+From a terminal, `npx trakyo verify --url http://localhost:3000` runs these steps for you ([SDK and CLI](/docs/sdk)). Over MCP, the tool is `check_setup_journey`.
+
+## 4. Hand the claim link to a person
 
 Give `claim_url` to a person. They enter their email and an 8-digit code. The workspace then becomes a free developer plan:
 

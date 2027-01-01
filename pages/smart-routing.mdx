@@ -32,7 +32,7 @@ One kind per link, in `by`. Each route's `when` takes that kind's shape.
 | `time` | `{ "days": [1,2,3,4,5], "from": "18:00", "to": "09:00" }`, with `timezone` on the routing | nights and weekends |
 
 - `routes` holds 1 to 10 routes, tried **in order**: the first that fits decides. Anyone none fits gets the link's `url`.
-- `time` needs `timezone`, an IANA zone (`America/Toronto`). Days run 0 (Sunday) to 6. A `to` before `from` runs past midnight into the next day; `to` itself is outside the window.
+- `time` needs `timezone`, an IANA zone (`America/Toronto`). `days` are the days a window starts on, 0 (Sunday) to 6. A `to` before `from` runs past midnight into the next day. `to` itself is outside the window, except `23:59`, which means the end of the day.
 - The same answer twice is refused (the second could never be reached), and so is any page that is not a full `https://` address.
 - Sending `routing` **replaces** the link's routing. `null` removes it. Writing needs `links:write`.
 

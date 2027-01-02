@@ -126,7 +126,7 @@ curl https://api.trakyo.io/v1/metrics \
 ```
 
 :::note
-Each key can make 65 requests at once, then 5 a second. Lists and reports can take 20 at once, then 2 a second, and writes 60 a minute. See [Rate limits](/docs/rate-limits).
+Each key can make 120 requests at once, then 5 a second. Lists and reports can take 20 at once, then 2 a second, and writes 60 a minute. See [Rate limits](/docs/rate-limits).
 :::
 
 ---

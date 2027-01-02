@@ -107,6 +107,21 @@ That example above is real: one video drove **$21,973 first-touch but only $6,47
 - **Low first-touch, high last-touch** → a *closer*. Retargeting ads and "final CTA" content look like this. It converts demand that other content created.
 - **Total revenue is the same in both modes** — attribution never changes *how much* you earned, only *how it's distributed* across content.
 
+## Meta ads and your content, together
+
+`GET /v1/meta-ads` has three fields for sales that a Meta ad and your own content both played a part in. They are on every row and on `totals`, and they follow the `attribution` you pass:
+
+- `helped_revenue`: sales credited to your own content (anything that is not a Meta ad: videos, posts, links) whose buyer clicked, visited or filled in a form from a Meta ad before paying. Each sale counts once, at the first ad in the list the buyer reached. It is not part of `revenue`. USD, net of refunds.
+- `content_helped_revenue`: the part of `revenue` whose buyer also reached your own content before paying. USD, net of refunds.
+- `roas_with_help`: (`revenue` + `helped_revenue`) ÷ `spend`. It is `null` when there is no spend or when `helped_revenue` could not be read.
+
+`roas_with_help` is higher than `roas` when your content helped the ads' sales and got the credit. Both are shown so you can see the difference.
+
+```bash
+curl "https://api.trakyo.io/v1/meta-ads?period=30d&attribution=last_touch" \
+  -H "Authorization: Bearer tky_live_..."
+```
+
 ## Manual overrides
 
 `POST /v1/transactions` attributes automatically from the lead's journey. To pin a transaction to specific content, `PATCH /v1/transactions/{id}` with a single `content_item_id` (`ci_…`) — it is written to **both** first- and last-touch, and the transaction is marked `attribution_is_manual: true`. (The `first_touch_content_item_id` / `last_touch_content_item_id` fields on transaction responses are read-only; attribution can be changed but not cleared via the API.)

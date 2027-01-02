@@ -7,7 +7,7 @@ Limits are enforced **per API key**, in three layers:
 
 | Tier | Limit | Applies to |
 |---|---|---|
-| General | **30 requests at once, then 5 a second** | **Every** `/v1` request, reads *and* writes |
+| General | **120 requests at once, then 5 a second** | **Every** `/v1` request, reads *and* writes |
 | Lists and reports | **20 requests at once, then 2 a second** | Additionally, `GET` on the endpoints listed below, all together |
 | Writes | **60 requests / min** | Additionally, all `POST`, `PATCH`, `DELETE` requests |
 
@@ -21,7 +21,7 @@ Lists and reports are these `GET` endpoints:
 - `/v1/attribution/split`
 - `/v1/links/performance`, `/v1/links/{domain_id}/{key}/stats`
 
-"30 at once, then 5 a second" means that a key that was quiet can send 30 requests at the same moment. After that, room for 5 more comes back every second, up to 30 again.
+"120 at once, then 5 a second" means that a key that was quiet can send 120 requests at the same moment. After that, room for 5 more comes back every second, up to 120 again.
 
 A request counts against **every** limit that applies to it: a list or report against the first two, a write against the general limit and the write limit. An agency key has the first two limits once for each client account it reads.
 

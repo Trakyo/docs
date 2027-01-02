@@ -5,14 +5,14 @@ description: "429 — too many requests in a short time."
 
 **HTTP 429 · type `rate_limit_error`**
 
-The key went over one of its limits: **30 requests at once, then 5 a second**; for lists and reports **20 at once, then 2 a second**; or **60 writes a minute** (see [Rate limits](/docs/rate-limits)). The message says which of the first two it was.
+The key went over one of its limits: **120 requests at once, then 5 a second**; for lists and reports **20 at once, then 2 a second**; or **60 writes a minute** (see [Rate limits](/docs/rate-limits)). The message says which of the first two it was.
 
 ```json
 {
   "error": {
     "type": "rate_limit_error",
     "code": "rate_limit_exceeded",
-    "message": "Rate limit exceeded. Max 30 requests at once, then 5 every second, across all endpoints. Retry in 1 second.",
+    "message": "Rate limit exceeded. Max 120 requests at once, then 5 every second, across all endpoints. Retry in 1 second.",
     "doc_url": "https://trakyo.io/docs/errors/rate_limit_exceeded",
     "request_id": "req_1a2b3c4d5e6f"
   }

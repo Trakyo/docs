@@ -3,33 +3,48 @@ title: Rate limits
 description: Request limits per API key, the headers that report them, and how to back off.
 ---
 
-Limits are enforced **per API key**, in fixed 60-second windows, in two layers:
+Limits are enforced **per API key**, in three layers:
 
 | Tier | Limit | Applies to |
 |---|---|---|
-| General | **120 requests / min** | **Every** `/v1` request — reads *and* writes |
+| General | **30 requests at once, then 5 a second** | **Every** `/v1` request, reads *and* writes |
+| Lists and reports | **20 requests at once, then 2 a second** | Additionally, `GET` on the endpoints listed below, all together |
 | Writes | **60 requests / min** | Additionally, all `POST`, `PATCH`, `DELETE` requests |
 
-A write consumes **both** budgets: one unit of the general 120/min limit and one unit of the 60/min write limit. So plan capacity as *total requests ≤ 120/min, of which writes ≤ 60/min* — e.g. 100 reads + 50 writes in the same minute exceeds the general limit even though each tier alone looks fine.
+Lists and reports are these `GET` endpoints:
 
-Exceeding either limit returns [`429 rate_limit_exceeded`](/docs/errors/rate_limit_exceeded); write-limit 429s include a `Retry-After` header (seconds).
+- `/v1/leads`, `/v1/transactions`, `/v1/destinations`, `/v1/funnel`
+- `/v1/content`, `/v1/content/{id}`
+- `/v1/metrics`, `/v1/metrics/timeseries`
+- `/v1/sources`, `/v1/sources/{id}`
+- `/v1/meta-ads`, `/v1/google-ads`, `/v1/linkedin-ads`
+- `/v1/attribution/split`
+- `/v1/links/performance`, `/v1/links/{domain_id}/{key}/stats`
+
+"30 at once, then 5 a second" means that a key that was quiet can send 30 requests at the same moment. After that, room for 5 more comes back every second, up to 30 again.
+
+A request counts against **every** limit that applies to it: a list or report against the first two, a write against the general limit and the write limit. An agency key has the first two limits once for each client account it reads.
+
+A steady 2 lists or reports a second (120 a minute) is never refused.
+
+Exceeding any limit returns [`429 rate_limit_exceeded`](/docs/errors/rate_limit_exceeded) with a `Retry-After` header (seconds). A refused request does not count against the limits.
 
 ## Headers
 
-Every response carries two equivalent header families (legacy `X-` and the IETF draft standard):
+Every response carries two equivalent header families (legacy `X-` and the one from earlier IETF drafts):
 
 ```
-X-RateLimit-Limit: 120        RateLimit-Limit: 120
-X-RateLimit-Remaining: 119    RateLimit-Remaining: 119
-X-RateLimit-Reset: 1751899200 RateLimit-Reset: 42
+X-RateLimit-Limit: 20         RateLimit-Limit: 20
+X-RateLimit-Remaining: 6      RateLimit-Remaining: 6
+X-RateLimit-Reset: 1751899200 RateLimit-Reset: 7
 ```
 
-Note the one difference: `X-RateLimit-Reset` is an **absolute** Unix timestamp; `RateLimit-Reset` is **delta seconds** until the window resets.
+Note the one difference: `X-RateLimit-Reset` is an **absolute** Unix timestamp; `RateLimit-Reset` is **delta seconds** until the limit is fully available again.
 
 Two caveats:
 
-- **The headers always describe the general 120/min tier** — the 60/min write budget isn't reported in headers; its only signal is the write 429 with `Retry-After`.
-- **`Remaining` is best-effort, not an exact countdown.** Counters are kept per Cloudflare data centre and are eventually consistent, so treat `Remaining` as coarse guidance and the `429` + `Retry-After` as the source of truth.
+- **The headers describe one limit: the one closest to running out**, of the general limit and the lists and reports limit. A 429 from one of these two names the limit in its message. The 60/min write limit isn't reported in the headers; its only signal is the write 429 with `Retry-After`.
+- **`Remaining` is exact at the moment of the request.** Other requests with the same key change it, so treat the `429` + `Retry-After` as the source of truth.
 
 ## Two protective caps on writes
 

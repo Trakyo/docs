@@ -126,7 +126,7 @@ curl https://api.trakyo.io/v1/metrics \
 ```
 
 :::note
-Keys are rate-limited to 120 reads and 60 writes a minute.
+Each key can make 30 requests at once, then 5 a second. Lists and reports can take 20 at once, then 2 a second, and writes 60 a minute. See [Rate limits](/docs/rate-limits).
 :::
 
 ---
